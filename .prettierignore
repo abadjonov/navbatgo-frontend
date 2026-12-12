@@ -1,0 +1,9 @@
+dist
+coverage
+node_modules
+package-lock.json
+src/shared/api/generated
+schema.yml
+*.md
+.agent
+.agents
