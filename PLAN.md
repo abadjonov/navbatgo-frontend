@@ -11,12 +11,12 @@
 | 1 | Loyiha infratuzilmasi (Scaffold & Core) | — (`gen:api`) | 12 / 12 | ✅ Bajarildi |
 | 2 | Autentifikatsiya va guardlar | 4 | 11 / 11 | ✅ Bajarildi |
 | 3 | Ochiq katalog | 4 | 11 / 11 | ✅ Bajarildi |
-| 4 | Navbat band qilish va mijoz kabineti | 4 | 0 / 11 | ⬜ Boshlanmagan |
+| 4 | Navbat band qilish va mijoz kabineti | 4 | 11 / 11 | ✅ Bajarildi |
 | 5 | Provider kabineti I (Profil, Xizmatlar, Ish vaqti) | 9 | 0 / 11 | ⬜ Boshlanmagan |
 | 6 | Provider kabineti II (Slotlar va Navbatlar) | 8 | 0 / 13 | ⬜ Boshlanmagan |
 | 7 | Shaxsiy sozlamalar va Telegram | 2 | 0 / 6 | ⬜ Boshlanmagan |
 | 8 | Sifat, responsivlik, testlar va deploy | — | 0 / 7 | ⬜ Boshlanmagan |
-| **Jami** | **8 bosqich** | **31** | **34 / 82** | **41%** |
+| **Jami** | **8 bosqich** | **31** | **45 / 82** | **55%** |
 
 ---
 
@@ -87,21 +87,21 @@
 ## Bosqich 4 — Navbat band qilish va mijoz kabineti (4 endpoint)
 
 ### API va querylar
-- [ ] `POST /api/v1/appointments` (`AppointmentCreate` → `201 AppointmentRead`) + slot va mijoz navbatlari cache invalidatsiyasi
-- [ ] `GET /api/v1/appointments/my` (`status`, `page`, `size` → `Page<AppointmentRead>`)
-- [ ] `GET /api/v1/appointments/{appointment_id}` (`AppointmentRead`, `404`)
-- [ ] `POST /api/v1/appointments/{appointment_id}/cancel` (`ClientCancelRequest | null`, ixtiyoriy `reason` ≤ 500 → `200 AppointmentRead`)
+- [x] `POST /api/v1/appointments` (`AppointmentCreate` → `201 AppointmentRead`) + slot va mijoz navbatlari cache invalidatsiyasi
+- [x] `GET /api/v1/appointments/my` (`status`, `page`, `size` → `Page<AppointmentRead>`)
+- [x] `GET /api/v1/appointments/{appointment_id}` (`AppointmentRead`, `404`)
+- [x] `POST /api/v1/appointments/{appointment_id}/cancel` (`ClientCancelRequest | null`, ixtiyoriy `reason` ≤ 500 → `200 AppointmentRead`)
 
 ### Sahifalar va oqimlar
-- [ ] Band qilish tasdiqlash dialogi (xizmat, narx, vaqt, ixtiyoriy `note` ≤ 500; mehmon → `/login?redirect=...`; `provider` rolga band qilish cheklovi)
-- [ ] `409 slot_not_available`, `slot_in_past`, `service_too_long`, `service_inactive`, `slot_not_found` xatolarida xabar + bo'sh slotlarni darhol refetch
-- [ ] `/me/appointments` sahifasi: status tablari (`pending`, `confirmed`, `completed`, `cancelled`), URL pagination, status badge'lari, skeleton/empty/error
-- [ ] `/me/appointments/:appointmentId` tafsilot sahifasi (provider kontaktlari, `confirmed_at`, bekor qilingan tarix: `cancelled_by`, `cancel_reason`, `cancelled_at`)
-- [ ] Mijoz bekor qilish `AlertDialog`i (ixtiyoriy sabab ≤ 500, `appointment_started` / `invalid_status_transition` qayta ishlash)
+- [x] Band qilish tasdiqlash dialogi (xizmat, narx, vaqt, ixtiyoriy `note` ≤ 500; mehmon → `/login?redirect=...`; `provider` rolga band qilish cheklovi)
+- [x] `409 slot_not_available`, `slot_in_past`, `service_too_long`, `service_inactive`, `slot_not_found` xatolarida xabar + bo'sh slotlarni darhol refetch
+- [x] `/me/appointments` sahifasi: status tablari (`pending`, `confirmed`, `completed`, `cancelled`), URL pagination, status badge'lari, skeleton/empty/error
+- [x] `/me/appointments/:appointmentId` tafsilot sahifasi (provider kontaktlari, `confirmed_at`, bekor qilingan tarix: `cancelled_by`, `cancel_reason`, `cancelled_at`)
+- [x] Mijoz bekor qilish `AlertDialog`i (ixtiyoriy sabab ≤ 500, `appointment_started` / `invalid_status_transition` qayta ishlash)
 
 ### Tekshiruv (DoD)
-- [ ] Band qilish va bekor qilish zod sxemalari hamda `slot_not_available` oqimi uchun Vitest testlari
-- [ ] `npm run typecheck`, `lint`, `test -- --run`, `build`
+- [x] Band qilish va bekor qilish zod sxemalari hamda `slot_not_available` oqimi uchun Vitest testlari
+- [x] `npm run typecheck`, `lint`, `test -- --run`, `build`
 
 ---
 

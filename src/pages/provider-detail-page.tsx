@@ -1,6 +1,9 @@
 import { useCallback, useState } from "react";
-import { AlertCircle } from "lucide-react";
-import { useParams, useSearchParams } from "react-router";
+import { AlertCircle, Info } from "lucide-react";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import { toast } from "sonner";
+import { useAuth } from "@/features/auth/auth-context";
+import { BookingConfirmDialog } from "@/features/booking/components/booking-confirm-dialog";
 import type { PublicTimeSlotRead, ServiceRead } from "@/features/catalog/api";
 import {
   ProviderProfileHeader,
@@ -34,8 +37,12 @@ function parseDateParam(raw: string | null): string {
 
 export function ProviderDetailPage() {
   const { providerId: rawProviderId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user, isAuthenticated } = useAuth();
   const [selectedSlot, setSelectedSlot] = useState<PublicTimeSlotRead | null>(null);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
 
   const providerId = parsePositiveId(rawProviderId);
   const selectedDate = parseDateParam(searchParams.get("date"));
@@ -46,6 +53,7 @@ export function ProviderDetailPage() {
 
   const handleInvalidService = useCallback(() => {
     setSelectedSlot(null);
+    setIsBookingOpen(false);
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -92,6 +100,7 @@ export function ProviderDetailPage() {
 
   const handleSelectService = (service: ServiceRead) => {
     setSelectedSlot(null);
+    setIsBookingOpen(false);
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -104,6 +113,7 @@ export function ProviderDetailPage() {
 
   const handleDateChange = (nextDate: string) => {
     setSelectedSlot(null);
+    setIsBookingOpen(false);
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -112,6 +122,22 @@ export function ProviderDetailPage() {
       },
       { replace: true },
     );
+  };
+
+  const handleSelectSlot = (slot: PublicTimeSlotRead) => {
+    if (!isAuthenticated || !user) {
+      const returnPath = `${location.pathname}${location.search}`;
+      navigate(`/login?redirect=${encodeURIComponent(returnPath)}`);
+      return;
+    }
+
+    if (user.role === "provider") {
+      toast.info(t("booking.providerCannotBook"));
+      return;
+    }
+
+    setSelectedSlot(slot);
+    setIsBookingOpen(true);
   };
 
   return (
@@ -127,14 +153,60 @@ export function ProviderDetailPage() {
         onRetry={() => void servicesQuery.refetch()}
       />
 
+      {user?.role === "provider" ? (
+        <div
+          role="status"
+          className="border-amber-200 bg-amber-50 text-amber-900 flex items-start gap-2.5 rounded-lg border p-3.5 text-sm"
+        >
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{t("booking.providerCannotBook")}</span>
+        </div>
+      ) : null}
+
       <ProviderSlotsPicker
         providerId={providerId}
         selectedService={selectedService}
         selectedDate={selectedDate}
         onDateChange={handleDateChange}
         selectedSlot={selectedSlot}
-        onSelectSlot={setSelectedSlot}
+        onSelectSlot={handleSelectSlot}
         onInvalidService={handleInvalidService}
+      />
+
+      <BookingConfirmDialog
+        open={isBookingOpen}
+        onOpenChange={(nextOpen) => {
+          setIsBookingOpen(nextOpen);
+          if (!nextOpen) {
+            setSelectedSlot(null);
+          }
+        }}
+        providerId={providerId}
+        providerName={detailQuery.data.business_name}
+        service={
+          selectedService
+            ? {
+                id: selectedService.id,
+                name: selectedService.name,
+                price: selectedService.price,
+                durationMinutes: selectedService.duration_minutes,
+              }
+            : null
+        }
+        slot={
+          selectedSlot
+            ? {
+                id: selectedSlot.id,
+                startAt: selectedSlot.start_at,
+                endAt: selectedSlot.end_at,
+              }
+            : null
+        }
+        onBooked={(appointment) => {
+          setIsBookingOpen(false);
+          setSelectedSlot(null);
+          navigate(`/me/appointments/${appointment.id}`);
+        }}
       />
     </div>
   );

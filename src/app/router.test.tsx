@@ -41,7 +41,7 @@ function mockAuthenticatedUser(user: UserRead) {
         config,
       };
     }
-    if (config.url === "/api/v1/providers") {
+    if (config.url === "/api/v1/providers" || config.url === "/api/v1/appointments/my") {
       return {
         data: { items: [], total: 0, page: 1, size: 20, pages: 0 },
         status: 200,
@@ -113,9 +113,9 @@ describe("AppRouter, guards, layouts, and UserMenu", () => {
 
     renderRouter("/cabinet");
 
-    expect((await screen.findAllByText(t("placeholders.myAppointments"))).length).toBeGreaterThan(
-      0,
-    );
+    expect(
+      await screen.findByRole("heading", { name: t("appointments.title") }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: t("nav.userMenu") }));
     expect(screen.getByRole("menuitem", { name: t("nav.myAppointments") })).toHaveAttribute(

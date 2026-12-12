@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { ApiError } from "@/shared/api/errors";
+import { catalogQueryKeys } from "@/shared/api/query-keys";
 import {
   getProviderDetail,
   getProviders,
@@ -21,17 +22,11 @@ function isValidProviderId(providerId: number | null): providerId is number {
 }
 
 export const catalogKeys = {
-  all: ["catalog"] as const,
-  providers: () => [...catalogKeys.all, "providers"] as const,
+  ...catalogQueryKeys,
   providerList: (params: NormalizedProvidersListParams) =>
-    [...catalogKeys.providers(), "list", params] as const,
-  providerDetail: (providerId: number) =>
-    [...catalogKeys.providers(), "detail", providerId] as const,
-  providerServices: (providerId: number) =>
-    [...catalogKeys.providers(), "services", providerId] as const,
-  providerSlots: (providerId: number) => [...catalogKeys.providers(), "slots", providerId] as const,
+    [...catalogQueryKeys.providers(), "list", params] as const,
   providerSlotsByFilter: (providerId: number, params: ProviderSlotsParams) =>
-    [...catalogKeys.providerSlots(providerId), params] as const,
+    [...catalogQueryKeys.providerSlots(providerId), params] as const,
 };
 
 export function useProvidersQuery(params: ProvidersListParams = {}) {

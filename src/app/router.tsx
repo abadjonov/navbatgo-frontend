@@ -9,8 +9,10 @@ import { CabinetLayout } from "@/app/layouts/cabinet-layout";
 import { ClientLayout } from "@/app/layouts/client-layout";
 import { PublicLayout } from "@/app/layouts/public-layout";
 import { RequireAuth, RequireGuest, RequireRole } from "@/features/auth/components/guards";
+import { AppointmentDetailPage } from "@/pages/appointment-detail-page";
 import { CatalogPage } from "@/pages/catalog-page";
 import { LoginPage } from "@/pages/login-page";
+import { MyAppointmentsPage } from "@/pages/my-appointments-page";
 import { NotFoundPage } from "@/pages/not-found-page";
 import { ProviderDetailPage } from "@/pages/provider-detail-page";
 import { RegisterPage } from "@/pages/register-page";
@@ -58,14 +60,8 @@ const ROUTES: RouteObject[] = [
           {
             element: <RequireRole role="client" />,
             children: [
-              {
-                path: "/me/appointments",
-                element: <RoutePlaceholder titleKey="placeholders.myAppointments" />,
-              },
-              {
-                path: "/me/appointments/:appointmentId",
-                element: <RoutePlaceholder titleKey="placeholders.appointmentDetail" />,
-              },
+              { path: "/me/appointments", element: <MyAppointmentsPage /> },
+              { path: "/me/appointments/:appointmentId", element: <AppointmentDetailPage /> },
             ],
           },
         ],
