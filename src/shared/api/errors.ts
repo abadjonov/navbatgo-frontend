@@ -1,37 +1,16 @@
 import axios from "axios";
 import type { components } from "@/shared/api/generated/schema";
+import { uz } from "@/shared/i18n/uz";
 
 type ErrorResponse = components["schemas"]["ErrorResponse"];
 type HTTPValidationError = components["schemas"]["HTTPValidationError"];
 type ValidationError = components["schemas"]["ValidationError"];
 
-export const BUSINESS_ERROR_MESSAGES = {
-  profile_required: "Avval biznes profilingizni yarating.",
-  profile_exists: "Biznes profili allaqachon yaratilgan.",
-  service_has_appointments: "Bu xizmatga bog'langan navbatlar bor, o'chirib bo'lmaydi.",
-  slot_in_past: "O'tgan vaqtga slot yaratish yoki navbat olish mumkin emas.",
-  slot_overlap: "Tanlangan vaqt mavjud slot bilan kesishmoqda.",
-  slot_booked: "Band qilingan slotni o'zgartirib yoki o'chirib bo'lmaydi.",
-  slot_not_found: "Tanlangan vaqt sloti yoki xizmat topilmadi.",
-  slot_not_available: "Bu vaqt allaqachon band qilingan. Boshqa vaqt tanlang.",
-  slot_service_mismatch: "Tanlangan xizmat bu ustaga tegishli emas.",
-  service_inactive: "Bu xizmat hozircha faol emas.",
-  service_too_long: "Xizmat davomiyligi tanlangan vaqt slotiga sig'maydi.",
-  appointment_started: "Uchrashuv vaqti allaqachon boshlangan, amal bajarib bo'lmaydi.",
-  invalid_status_transition: "Navbatning joriy holati uchun bu amal ruxsat etilmagan.",
-} as const;
+export const BUSINESS_ERROR_MESSAGES = uz.errors.business;
 
 export type BusinessErrorCode = keyof typeof BUSINESS_ERROR_MESSAGES;
 
-export const HTTP_ERROR_MESSAGES = {
-  loginFailed: "Email yoki parol noto'g'ri.",
-  sessionExpired: "Sessiya muddati tugadi. Qaytadan kiring.",
-  forbidden: "Bu bo'limga kirish huquqingiz yo'q.",
-  notFound: "So'ralgan ma'lumot topilmadi.",
-  emailConflict: "Bu email allaqachon ro'yxatdan o'tgan.",
-  validation: "Ma'lumotlarni tekshirib, qaytadan kiriting.",
-  serverOrNetwork: "Server bilan bog'lanib bo'lmadi. Keyinroq urinib ko'ring.",
-} as const;
+export const HTTP_ERROR_MESSAGES = uz.errors.http;
 
 export type ApiErrorInit = {
   status: number;

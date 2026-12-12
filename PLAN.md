@@ -8,15 +8,15 @@
 
 | Bosqich | Nomi | Endpointlar | Bandlar | Holat |
 |---|---|---:|---:|---|
-| 1 | Loyiha infratuzilmasi (Scaffold & Core) | — (`gen:api`) | 7 / 12 | 🚧 Jarayonda |
-| 2 | Autentifikatsiya va guardlar | 4 | 0 / 11 | ⬜ Boshlanmagan |
+| 1 | Loyiha infratuzilmasi (Scaffold & Core) | — (`gen:api`) | 12 / 12 | ✅ Bajarildi |
+| 2 | Autentifikatsiya va guardlar | 4 | 3 / 11 | 🚧 Jarayonda |
 | 3 | Ochiq katalog | 4 | 0 / 11 | ⬜ Boshlanmagan |
 | 4 | Navbat band qilish va mijoz kabineti | 4 | 0 / 11 | ⬜ Boshlanmagan |
 | 5 | Provider kabineti I (Profil, Xizmatlar, Ish vaqti) | 9 | 0 / 11 | ⬜ Boshlanmagan |
 | 6 | Provider kabineti II (Slotlar va Navbatlar) | 8 | 0 / 13 | ⬜ Boshlanmagan |
 | 7 | Shaxsiy sozlamalar va Telegram | 2 | 0 / 6 | ⬜ Boshlanmagan |
 | 8 | Sifat, responsivlik, testlar va deploy | — | 0 / 7 | ⬜ Boshlanmagan |
-| **Jami** | **8 bosqich** | **31** | **7 / 82** | **9%** |
+| **Jami** | **8 bosqich** | **31** | **15 / 82** | **18%** |
 
 ---
 
@@ -32,22 +32,22 @@
 - [x] `npm run gen:api` orqali `schema.yml` dan `src/shared/api/generated/schema.d.ts` generatsiya qilish
 - [x] `src/shared/api/client.ts` — yagona axios instance (30s timeout, Bearer header, navbatli 401 refresh mexanizmi)
 - [x] `src/shared/api/errors.ts` — yagona `ApiError` parser (`{detail, code}`, 422 `fieldErrors`, 13 biznes xato kodi, tarmoq/5xx fallback)
-- [ ] `src/shared/lib/date.ts` (`dayjs` + `utc`/`timezone`, `Asia/Tashkent` `+05:00`) va `src/shared/lib/format.ts` (`so'm`, `+998`)
-- [ ] `src/shared/i18n/uz.ts` lug'ati va `t()` yordamchisi
-- [ ] `src/app/providers.tsx`, `src/app/router.tsx` skeleti, 3 ta layout (`PublicLayout`, `ClientLayout`, `CabinetLayout`) va 404 (`*`) sahifa
+- [x] `src/shared/lib/date.ts` (`dayjs` + `utc`/`timezone`, `Asia/Tashkent` `+05:00`) va `src/shared/lib/format.ts` (`so'm`, `+998`)
+- [x] `src/shared/i18n/uz.ts` lug'ati va `t()` yordamchisi
+- [x] `src/app/providers.tsx`, `src/app/router.tsx` skeleti, 3 ta layout (`PublicLayout`, `ClientLayout`, `CabinetLayout`) va 404 (`*`) sahifa
 
 ### Tekshiruv (DoD)
-- [ ] `errors.ts` va `format.ts` uchun Vitest unit testlari
-- [ ] `npm run gen:api`, `typecheck`, `lint`, `test -- --run`, `build` (0 xato) va `.agent/rules/00-project-overview.md` holatini yangilash
+- [x] `errors.ts` va `format.ts` uchun Vitest unit testlari
+- [x] `npm run gen:api`, `typecheck`, `lint`, `test -- --run`, `build` (0 xato) va `.agent/rules/00-project-overview.md` holatini yangilash
 
 ---
 
 ## Bosqich 2 — Autentifikatsiya va guardlar (4 endpoint)
 
 ### API va holat boshqaruvi
-- [ ] `POST /api/v1/auth/register` (`UserCreate` → `201 UserRead`, `409` email band) API va mutation hooki
-- [ ] `POST /api/v1/auth/login` (`application/x-www-form-urlencoded`, `username`=email → `200 TokenResponse`, `401`) API va mutation hooki
-- [ ] `POST /api/v1/auth/refresh` (`RefreshRequest` → `200 AccessTokenResponse`) ni axios 401 refresh navbatiga ulash
+- [x] `POST /api/v1/auth/register` (`UserCreate` → `201 UserRead`, `409` email band) API va mutation hooki
+- [x] `POST /api/v1/auth/login` (`application/x-www-form-urlencoded`, `username`=email → `200 TokenResponse`, `401`) API va mutation hooki
+- [x] `POST /api/v1/auth/refresh` (`RefreshRequest` → `200 AccessTokenResponse`) ni axios 401 refresh navbatiga ulash
 - [ ] `GET /api/v1/auth/me` (`200 UserRead`, query key `["auth", "me"]`) API va query hooki
 - [ ] `AuthContext` (`access_token` xotirada, `refresh_token` `localStorage` `navbatgo.refresh`, sessiyani tiklash, logout + `queryClient.clear()`)
 

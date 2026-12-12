@@ -54,8 +54,7 @@ Muhit o'zgaruvchisi: `VITE_API_BASE_URL` (`.env.local`; namuna `.env.example` da
 - Kod identifikatorlari ingliz tilida. Agent foydalanuvchi bilan o'zbek tilida gaplashadi.
 
 ## Joriy holat
-Frontend **hali scaffold qilinmagan**. Birinchi kod ishi — `scaffold-project` skilli
-(albatta tasdiqlangan reja bilan, qarang: `01-plan-first.md`).
+**Bosqich 1 (Loyiha infratuzilmasi — Scaffold & Core)** to'liq yakunlangan: Vite + React + TypeScript (`strict`), Tailwind CSS v4 + shadcn/ui, `schema.d.ts`, `client.ts`, `errors.ts`, `date.ts`, `format.ts`, `uz.ts`, `providers.tsx`, `router.tsx`, 3 ta layout + 404 sahifa va 29 ta unit/smoke test tayyor. Keyingi qadam — **Bosqich 2 (Autentifikatsiya va guardlar)** (`PLAN.md`).
 
 ## Muhit
 - OS: Windows, shell: PowerShell 5.1 (`&&` ishlamaydi — `;` ishlat).

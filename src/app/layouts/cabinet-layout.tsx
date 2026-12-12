@@ -1,0 +1,144 @@
+import { useState } from "react";
+import {
+  Briefcase,
+  CalendarCheck,
+  CalendarCheck2,
+  CalendarDays,
+  Clock,
+  LayoutDashboard,
+  Menu,
+  Settings,
+  Store,
+  X,
+} from "lucide-react";
+import { Link, NavLink, Outlet } from "react-router";
+import { t, type TranslationKey } from "@/shared/i18n/uz";
+import { cn } from "@/shared/lib/cn";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+
+type CabinetNavItem = {
+  to: string;
+  labelKey: TranslationKey;
+  end?: boolean;
+  icon: typeof LayoutDashboard;
+};
+
+const CABINET_NAV_ITEMS: readonly CabinetNavItem[] = [
+  { to: "/cabinet", labelKey: "nav.dashboard", end: true, icon: LayoutDashboard },
+  { to: "/cabinet/profile", labelKey: "nav.profile", icon: Store },
+  { to: "/cabinet/services", labelKey: "nav.services", icon: Briefcase },
+  { to: "/cabinet/working-hours", labelKey: "nav.workingHours", icon: Clock },
+  { to: "/cabinet/slots", labelKey: "nav.slots", icon: CalendarDays },
+  { to: "/cabinet/appointments", labelKey: "nav.appointments", icon: CalendarCheck2 },
+  { to: "/settings", labelKey: "nav.settings", icon: Settings },
+];
+
+export function CabinetLayout() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  return (
+    <div className="bg-background text-foreground flex min-h-screen flex-col md:flex-row">
+      <aside className="bg-card hidden w-64 shrink-0 border-r md:flex md:flex-col">
+        <div className="flex h-16 items-center justify-between border-b px-4">
+          <Link
+            to="/cabinet"
+            className="focus-visible:ring-ring inline-flex items-center gap-2 rounded-md text-lg font-semibold tracking-tight focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <CalendarCheck className="text-primary size-5" aria-hidden="true" />
+            <span>{t("app.name")}</span>
+          </Link>
+          <Badge variant="secondary">{t("nav.cabinet")}</Badge>
+        </div>
+
+        <nav aria-label={t("nav.cabinetNavigation")} className="flex flex-1 flex-col gap-1 p-3">
+          {CABINET_NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    "focus-visible:ring-ring flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                    isActive
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                  )
+                }
+              >
+                <Icon className="size-4 shrink-0" aria-hidden="true" />
+                <span>{t(item.labelKey)}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="bg-background/95 sticky top-0 z-40 border-b backdrop-blur md:hidden">
+          <div className="flex h-14 items-center justify-between px-4">
+            <Link
+              to="/cabinet"
+              className="focus-visible:ring-ring inline-flex items-center gap-2 rounded-md text-base font-semibold tracking-tight focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <CalendarCheck className="text-primary size-5" aria-hidden="true" />
+              <span>{t("app.name")}</span>
+              <Badge variant="secondary">{t("nav.cabinet")}</Badge>
+            </Link>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={isMobileMenuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
+              aria-expanded={isMobileMenuOpen}
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            >
+              {isMobileMenuOpen ? (
+                <X className="size-5" aria-hidden="true" />
+              ) : (
+                <Menu className="size-5" aria-hidden="true" />
+              )}
+            </Button>
+          </div>
+
+          {isMobileMenuOpen ? (
+            <nav
+              aria-label={t("nav.cabinetNavigation")}
+              className="bg-card flex flex-col gap-1 border-t p-3"
+            >
+              {CABINET_NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      cn(
+                        "focus-visible:ring-ring flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                        isActive
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                      )
+                    }
+                  >
+                    <Icon className="size-4 shrink-0" aria-hidden="true" />
+                    <span>{t(item.labelKey)}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+          ) : null}
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

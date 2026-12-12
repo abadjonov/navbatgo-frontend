@@ -1,0 +1,90 @@
+import { CalendarCheck, CalendarClock, Compass, Settings } from "lucide-react";
+import { Link, NavLink, Outlet } from "react-router";
+import { t, type TranslationKey } from "@/shared/i18n/uz";
+import { cn } from "@/shared/lib/cn";
+
+type NavItem = {
+  to: string;
+  labelKey: TranslationKey;
+  end?: boolean;
+  icon: typeof Compass;
+};
+
+const CLIENT_NAV_ITEMS: readonly NavItem[] = [
+  { to: "/", labelKey: "nav.catalog", end: true, icon: Compass },
+  { to: "/me/appointments", labelKey: "nav.myAppointments", icon: CalendarClock },
+  { to: "/settings", labelKey: "nav.settings", icon: Settings },
+];
+
+export function ClientLayout() {
+  return (
+    <div className="bg-background text-foreground flex min-h-screen flex-col">
+      <header className="bg-background/95 sticky top-0 z-40 border-b backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link
+            to="/"
+            className="focus-visible:ring-ring inline-flex items-center gap-2 rounded-md text-lg font-semibold tracking-tight focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <CalendarCheck className="text-primary size-5" aria-hidden="true" />
+            <span>{t("app.name")}</span>
+          </Link>
+
+          <nav aria-label={t("nav.clientNavigation")} className="hidden items-center gap-1 md:flex">
+            {CLIENT_NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    cn(
+                      "focus-visible:ring-ring inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                      isActive
+                        ? "bg-accent text-accent-foreground"
+                        : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                    )
+                  }
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  <span>{t(item.labelKey)}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-20 sm:px-6 md:pb-8">
+        <Outlet />
+      </main>
+
+      <nav
+        aria-label={t("nav.clientNavigation")}
+        className="bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur md:hidden"
+      >
+        <div className="grid grid-cols-3">
+          {CLIENT_NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    "focus-visible:ring-ring flex min-h-14 flex-col items-center justify-center gap-1 px-2 py-2 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                    isActive ? "text-primary" : "text-muted-foreground",
+                  )
+                }
+              >
+                <Icon className="size-5" aria-hidden="true" />
+                <span className="truncate">{t(item.labelKey)}</span>
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
