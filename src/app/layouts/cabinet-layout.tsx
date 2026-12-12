@@ -6,12 +6,15 @@ import {
   CalendarDays,
   Clock,
   LayoutDashboard,
+  LogOut,
   Menu,
   Settings,
   Store,
   X,
 } from "lucide-react";
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useNavigate } from "react-router";
+import { toast } from "sonner";
+import { useAuth } from "@/features/auth/auth-context";
 import { t, type TranslationKey } from "@/shared/i18n/uz";
 import { cn } from "@/shared/lib/cn";
 import { Badge } from "@/shared/ui/badge";
@@ -35,7 +38,16 @@ const CABINET_NAV_ITEMS: readonly CabinetNavItem[] = [
 ];
 
 export function CabinetLayout() {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const handleLogout = async () => {
+    setIsMobileMenuOpen(false);
+    await navigate("/", { replace: true });
+    logout();
+    toast.success(t("auth.logoutSuccess"));
+  };
 
   return (
     <div className="bg-background text-foreground flex min-h-screen flex-col md:flex-row">
@@ -74,6 +86,25 @@ export function CabinetLayout() {
             );
           })}
         </nav>
+
+        <div className="border-t p-3">
+          {user ? (
+            <div className="mb-2 px-2">
+              <p className="truncate text-sm font-medium">{user.full_name}</p>
+              <p className="text-muted-foreground truncate text-xs">{user.email}</p>
+            </div>
+          ) : null}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleLogout}
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive w-full justify-start gap-2"
+          >
+            <LogOut className="size-4 shrink-0" aria-hidden="true" />
+            <span>{t("nav.logout")}</span>
+          </Button>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -131,6 +162,16 @@ export function CabinetLayout() {
                   </NavLink>
                 );
               })}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive mt-1 min-h-11 w-full justify-start gap-3 px-3"
+              >
+                <LogOut className="size-4 shrink-0" aria-hidden="true" />
+                <span>{t("nav.logout")}</span>
+              </Button>
             </nav>
           ) : null}
         </header>

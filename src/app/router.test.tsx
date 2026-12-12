@@ -1,23 +1,99 @@
+import { QueryClient } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import type { AxiosAdapter } from "axios";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AppProviders } from "@/app/providers";
 import { AppRouter } from "@/app/router";
+import type { UserRead } from "@/features/auth/api";
+import { apiClient, clearAuthTokens, setAccessToken } from "@/shared/api/client";
 import { t } from "@/shared/i18n/uz";
 
-describe("AppRouter and layouts", () => {
-  afterEach(() => {
-    cleanup();
+const CLIENT_USER: UserRead = {
+  id: 1,
+  email: "client@example.com",
+  full_name: "Aziz Mijoz",
+  phone_number: "+998901234567",
+  role: "client",
+  telegram_linked: false,
+  created_at: "2026-12-12T10:00:00+05:00",
+};
+
+const PROVIDER_USER: UserRead = {
+  id: 2,
+  email: "provider@example.com",
+  full_name: "Usta Jasur",
+  phone_number: "+998909876543",
+  role: "provider",
+  telegram_linked: true,
+  created_at: "2026-12-12T10:00:00+05:00",
+};
+
+function mockAuthenticatedUser(user: UserRead) {
+  setAccessToken("valid-token");
+  const adapter: AxiosAdapter = async (config) => {
+    if (config.url === "/api/v1/auth/me") {
+      return {
+        data: user,
+        status: 200,
+        statusText: "OK",
+        headers: {},
+        config,
+      };
+    }
+    if (config.url === "/api/v1/providers") {
+      return {
+        data: { items: [], total: 0, page: 1, size: 20, pages: 0 },
+        status: 200,
+        statusText: "OK",
+        headers: {},
+        config,
+      };
+    }
+    throw new Error(`Unexpected request: ${config.url}`);
+  };
+  apiClient.defaults.adapter = adapter;
+}
+
+function renderRouter(initialPath: string) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
 
-  it("renders catalog route inside PublicLayout", () => {
-    render(
-      <AppProviders>
-        <AppRouter initialEntries={["/"]} />
-      </AppProviders>,
-    );
+  return render(
+    <AppProviders client={client}>
+      <AppRouter initialEntries={[initialPath]} />
+    </AppProviders>,
+  );
+}
 
-    expect(screen.getByText(t("placeholders.catalog"))).toBeInTheDocument();
+describe("AppRouter, guards, layouts, and UserMenu", () => {
+  const originalAdapter = apiClient.defaults.adapter;
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    clearAuthTokens();
+  });
+
+  afterEach(() => {
+    cleanup();
+    apiClient.defaults.adapter = originalAdapter;
+    clearAuthTokens();
+    window.localStorage.clear();
+  });
+
+  it("renders catalog route inside PublicLayout for guests", () => {
+    apiClient.defaults.adapter = async (config) => ({
+      data: { items: [], total: 0, page: 1, size: 20, pages: 0 },
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      config,
+    });
+
+    renderRouter("/");
+
+    expect(screen.getByRole("heading", { name: t("catalog.title") })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: t("nav.login") })).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link", { name: t("nav.register") })).toHaveAttribute(
       "href",
@@ -25,30 +101,44 @@ describe("AppRouter and layouts", () => {
     );
   });
 
-  it("renders client route inside ClientLayout", () => {
-    render(
-      <AppProviders>
-        <AppRouter initialEntries={["/me/appointments"]} />
-      </AppProviders>,
+  it("redirects unauthenticated guests from protected routes to /login", async () => {
+    renderRouter("/me/appointments");
+
+    expect(await screen.findByText(t("auth.loginTitle"))).toBeInTheDocument();
+  });
+
+  it("allows client on /me/appointments, blocks /cabinet, and logs out via UserMenu", async () => {
+    const user = userEvent.setup();
+    mockAuthenticatedUser(CLIENT_USER);
+
+    renderRouter("/cabinet");
+
+    expect((await screen.findAllByText(t("placeholders.myAppointments"))).length).toBeGreaterThan(
+      0,
     );
 
-    expect(screen.getAllByText(t("placeholders.myAppointments")).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("link", { name: t("nav.settings") })[0]).toHaveAttribute(
+    await user.click(screen.getByRole("button", { name: t("nav.userMenu") }));
+    expect(screen.getByRole("menuitem", { name: t("nav.myAppointments") })).toHaveAttribute(
+      "href",
+      "/me/appointments",
+    );
+    expect(screen.getByRole("menuitem", { name: t("nav.settings") })).toHaveAttribute(
       "href",
       "/settings",
     );
+
+    await user.click(screen.getByRole("menuitem", { name: t("nav.logout") }));
+    expect(await screen.findByRole("heading", { name: t("catalog.title") })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: t("nav.login") })).toBeInTheDocument();
   });
 
-  it("renders cabinet route inside CabinetLayout and toggles mobile menu", async () => {
+  it("allows provider on /cabinet, redirects /login to /cabinet, and toggles mobile menu", async () => {
     const user = userEvent.setup();
+    mockAuthenticatedUser(PROVIDER_USER);
 
-    render(
-      <AppProviders>
-        <AppRouter initialEntries={["/cabinet"]} />
-      </AppProviders>,
-    );
+    renderRouter("/login");
 
-    expect(screen.getByText(t("placeholders.cabinetDashboard"))).toBeInTheDocument();
+    expect(await screen.findByText(t("placeholders.cabinetDashboard"))).toBeInTheDocument();
 
     const openButton = screen.getByRole("button", { name: t("nav.openMenu") });
     await user.click(openButton);
@@ -56,11 +146,7 @@ describe("AppRouter and layouts", () => {
   });
 
   it("renders 404 NotFoundPage for unknown paths", () => {
-    render(
-      <AppProviders>
-        <AppRouter initialEntries={["/mavjud-bolmagan-sahifa"]} />
-      </AppProviders>,
-    );
+    renderRouter("/mavjud-bolmagan-sahifa");
 
     expect(screen.getByText(t("notFound.code"))).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: t("notFound.title") })).toBeInTheDocument();

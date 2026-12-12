@@ -1,8 +1,8 @@
 import { CalendarCheck } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
+import { UserMenu } from "@/features/auth/components/user-menu";
 import { t } from "@/shared/i18n/uz";
 import { cn } from "@/shared/lib/cn";
-import { Button } from "@/shared/ui/button";
 
 export function PublicLayout() {
   const year = new Date().getFullYear();
@@ -38,14 +38,7 @@ export function PublicLayout() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/login">{t("nav.login")}</Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link to="/register">{t("nav.register")}</Link>
-            </Button>
-          </div>
+          <UserMenu />
         </div>
       </header>
 

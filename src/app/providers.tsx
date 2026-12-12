@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AuthProvider } from "@/features/auth/auth-provider";
 import { Toaster } from "@/shared/ui/sonner";
 
 type Props = {
@@ -27,7 +28,7 @@ export function AppProviders({ children, client }: Props) {
 
   return (
     <QueryClientProvider client={client ?? defaultClient}>
-      {children}
+      <AuthProvider>{children}</AuthProvider>
       <Toaster position="top-right" richColors />
     </QueryClientProvider>
   );

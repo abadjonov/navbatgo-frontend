@@ -221,6 +221,52 @@ describe("apiClient", () => {
     expect(targetCount).toBe(2);
   });
 
+  it("does not trigger recursive refresh when /auth/refresh itself returns 401", async () => {
+    setRefreshToken("existing-refresh");
+    let refreshCalls = 0;
+
+    const adapter: AxiosAdapter = async (config) => {
+      if (config.url === "/api/v1/auth/refresh") {
+        refreshCalls += 1;
+      }
+      throw makeRejectError(config, 401, {});
+    };
+    apiClient.defaults.adapter = adapter;
+
+    await expect(
+      apiClient.post("/api/v1/auth/refresh", { refresh_token: "existing-refresh" }),
+    ).rejects.toMatchObject({
+      status: 401,
+      message: HTTP_ERROR_MESSAGES.sessionExpired,
+    });
+
+    expect(refreshCalls).toBe(1);
+  });
+
+  it("calls onAuthFailure without hitting /auth/refresh when refresh token is missing", async () => {
+    setAccessToken("expired-token");
+    const onAuthFailure = vi.fn();
+    setAuthEventHandlers({ onAuthFailure });
+
+    let refreshCalled = false;
+    const adapter: AxiosAdapter = async (config) => {
+      if (config.url === "/api/v1/auth/refresh") {
+        refreshCalled = true;
+      }
+      throw makeRejectError(config, 401, {});
+    };
+    apiClient.defaults.adapter = adapter;
+
+    await expect(apiClient.get("/api/v1/auth/me")).rejects.toMatchObject({
+      status: 401,
+      message: HTTP_ERROR_MESSAGES.sessionExpired,
+    });
+
+    expect(refreshCalled).toBe(false);
+    expect(onAuthFailure).toHaveBeenCalledTimes(1);
+    expect(getAccessToken()).toBeNull();
+  });
+
   it("normalizes business error responses into ApiError", async () => {
     const adapter: AxiosAdapter = async (config) => {
       throw makeRejectError(config, 409, {

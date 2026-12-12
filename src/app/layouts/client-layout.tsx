@@ -1,5 +1,6 @@
 import { CalendarCheck, CalendarClock, Compass, Settings } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
+import { UserMenu } from "@/features/auth/components/user-menu";
 import { t, type TranslationKey } from "@/shared/i18n/uz";
 import { cn } from "@/shared/lib/cn";
 
@@ -29,29 +30,36 @@ export function ClientLayout() {
             <span>{t("app.name")}</span>
           </Link>
 
-          <nav aria-label={t("nav.clientNavigation")} className="hidden items-center gap-1 md:flex">
-            {CLIENT_NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    cn(
-                      "focus-visible:ring-ring inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
-                      isActive
-                        ? "bg-accent text-accent-foreground"
-                        : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
-                    )
-                  }
-                >
-                  <Icon className="size-4" aria-hidden="true" />
-                  <span>{t(item.labelKey)}</span>
-                </NavLink>
-              );
-            })}
-          </nav>
+          <div className="flex items-center gap-3">
+            <nav
+              aria-label={t("nav.clientNavigation")}
+              className="hidden items-center gap-1 md:flex"
+            >
+              {CLIENT_NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      cn(
+                        "focus-visible:ring-ring inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                        isActive
+                          ? "bg-accent text-accent-foreground"
+                          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                      )
+                    }
+                  >
+                    <Icon className="size-4" aria-hidden="true" />
+                    <span>{t(item.labelKey)}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+
+            <UserMenu />
+          </div>
         </div>
       </header>
 

@@ -9,14 +9,14 @@
 | Bosqich | Nomi | Endpointlar | Bandlar | Holat |
 |---|---|---:|---:|---|
 | 1 | Loyiha infratuzilmasi (Scaffold & Core) | — (`gen:api`) | 12 / 12 | ✅ Bajarildi |
-| 2 | Autentifikatsiya va guardlar | 4 | 3 / 11 | 🚧 Jarayonda |
-| 3 | Ochiq katalog | 4 | 0 / 11 | ⬜ Boshlanmagan |
+| 2 | Autentifikatsiya va guardlar | 4 | 11 / 11 | ✅ Bajarildi |
+| 3 | Ochiq katalog | 4 | 11 / 11 | ✅ Bajarildi |
 | 4 | Navbat band qilish va mijoz kabineti | 4 | 0 / 11 | ⬜ Boshlanmagan |
 | 5 | Provider kabineti I (Profil, Xizmatlar, Ish vaqti) | 9 | 0 / 11 | ⬜ Boshlanmagan |
 | 6 | Provider kabineti II (Slotlar va Navbatlar) | 8 | 0 / 13 | ⬜ Boshlanmagan |
 | 7 | Shaxsiy sozlamalar va Telegram | 2 | 0 / 6 | ⬜ Boshlanmagan |
 | 8 | Sifat, responsivlik, testlar va deploy | — | 0 / 7 | ⬜ Boshlanmagan |
-| **Jami** | **8 bosqich** | **31** | **15 / 82** | **18%** |
+| **Jami** | **8 bosqich** | **31** | **34 / 82** | **41%** |
 
 ---
 
@@ -48,39 +48,39 @@
 - [x] `POST /api/v1/auth/register` (`UserCreate` → `201 UserRead`, `409` email band) API va mutation hooki
 - [x] `POST /api/v1/auth/login` (`application/x-www-form-urlencoded`, `username`=email → `200 TokenResponse`, `401`) API va mutation hooki
 - [x] `POST /api/v1/auth/refresh` (`RefreshRequest` → `200 AccessTokenResponse`) ni axios 401 refresh navbatiga ulash
-- [ ] `GET /api/v1/auth/me` (`200 UserRead`, query key `["auth", "me"]`) API va query hooki
-- [ ] `AuthContext` (`access_token` xotirada, `refresh_token` `localStorage` `navbatgo.refresh`, sessiyani tiklash, logout + `queryClient.clear()`)
+- [x] `GET /api/v1/auth/me` (`200 UserRead`, query key `["auth", "me"]`) API va query hooki
+- [x] `AuthContext` (`access_token` xotirada, `refresh_token` `localStorage` `navbatgo.refresh`, sessiyani tiklash, logout + `queryClient.clear()`)
 
 ### Sahifalar va guardlar
-- [ ] `/login` sahifasi (`?redirect=` qo'llab-quvvatlash, parolni ko'rsatish/yashirish, 401 xato ko'rsatish)
-- [ ] `/register` sahifasi (`client`/`provider` rol tanlash, `+998` maska, parol 8–128, ism 2–150, ro'yxatdan o'tgach avto-login)
-- [ ] `RequireGuest`, `RequireAuth` va `RequireRole` (`client` | `provider`) guardlari
-- [ ] Header'da foydalanuvchi menyusi (rolga mos havolalar va "Chiqish" tugmasi)
+- [x] `/login` sahifasi (`?redirect=` qo'llab-quvvatlash, parolni ko'rsatish/yashirish, 401 xato ko'rsatish)
+- [x] `/register` sahifasi (`client`/`provider` rol tanlash, `+998` maska, parol 8–128, ism 2–150, ro'yxatdan o'tgach avto-login)
+- [x] `RequireGuest`, `RequireAuth` va `RequireRole` (`client` | `provider`) guardlari
+- [x] Header'da foydalanuvchi menyusi (rolga mos havolalar va "Chiqish" tugmasi)
 
 ### Tekshiruv (DoD)
-- [ ] Register/login zod sxemalari va axios 401 refresh navbati uchun Vitest testlari
-- [ ] `npm run typecheck`, `lint`, `test -- --run`, `build`
+- [x] Register/login zod sxemalari va axios 401 refresh navbati uchun Vitest testlari
+- [x] `npm run typecheck`, `lint`, `test -- --run`, `build`
 
 ---
 
 ## Bosqich 3 — Ochiq katalog (4 endpoint)
 
 ### API va querylar
-- [ ] `GET /api/v1/providers` (`category`, `search` ≤ 100, `page`, `size` → `Page<ProviderRead>`, `keepPreviousData`)
-- [ ] `GET /api/v1/providers/{provider_id}` (`ProviderRead`, `404`)
-- [ ] `GET /api/v1/providers/{provider_id}/services` (`ServiceRead[]`, faqat faol xizmatlar)
-- [ ] `GET /api/v1/providers/{provider_id}/slots` (`date`, `service_id` → `PublicTimeSlotRead[]`, `service_inactive` / `slot_service_mismatch`)
+- [x] `GET /api/v1/providers` (`category`, `search` ≤ 100, `page`, `size` → `Page<ProviderRead>`, `keepPreviousData`)
+- [x] `GET /api/v1/providers/{provider_id}` (`ProviderRead`, `404`)
+- [x] `GET /api/v1/providers/{provider_id}/services` (`ServiceRead[]`, faqat faol xizmatlar)
+- [x] `GET /api/v1/providers/{provider_id}/slots` (`date`, `service_id` → `PublicTimeSlotRead[]`, `service_inactive` / `slot_service_mismatch`)
 
 ### Sahifalar va komponentlar
-- [ ] `/` katalog sahifasi: kategoriya chiplari (`barbershop`, `repair`, `tutor`, `other`), debounced qidiruv, URL search params bilan pagination
-- [ ] Provider kartochkalari + loading (`Skeleton`), empty va error ("Qayta urinish") holatlari
-- [ ] `/providers/:providerId` sahifasi: provider profili (manzil, telefon, tavsif, kategoriya) va topilmaganda 404 holati
-- [ ] Faol xizmatlar ro'yxati (so'mda narx, daqiqada davomiylik) va xizmat tanlash
-- [ ] Gorizontal sanalar lentasi + `service_id` va `date` bo'yicha bo'sh slot chiplari (min 44px)
+- [x] `/` katalog sahifasi: kategoriya chiplari (`barbershop`, `repair`, `tutor`, `other`), debounced qidiruv, URL search params bilan pagination
+- [x] Provider kartochkalari + loading (`Skeleton`), empty va error ("Qayta urinish") holatlari
+- [x] `/providers/:providerId` sahifasi: provider profili (manzil, telefon, tavsif, kategoriya) va topilmaganda 404 holati
+- [x] Faol xizmatlar ro'yxati (so'mda narx, daqiqada davomiylik) va xizmat tanlash
+- [x] Gorizontal sanalar lentasi + `service_id` va `date` bo'yicha bo'sh slot chiplari (min 44px)
 
 ### Tekshiruv (DoD)
-- [ ] Katalog filtr/pagination URL sinxronizatsiyasi va `service_id` bo'yicha slot filtrlash tekshiruvi
-- [ ] `npm run typecheck`, `lint`, `test -- --run`, `build`
+- [x] Katalog filtr/pagination URL sinxronizatsiyasi va `service_id` bo'yicha slot filtrlash tekshiruvi
+- [x] `npm run typecheck`, `lint`, `test -- --run`, `build`
 
 ---
 
