@@ -1,0 +1,2611 @@
+openapi: 3.1.0
+info:
+  title: NavbatGo
+  description: 'NavbatGo — sartaroshxona, ta’mirlash ustaxonasi va xususiy repetitorlar
+    uchun online navbat olish tizimi REST API. Barcha biznes xatolari yagona `{"detail":
+    "...", "code": "..."}` formatida qaytariladi.'
+  version: 1.0.0
+servers:
+- url: https://navbatgo.onrender.com
+  description: Production (Render)
+- url: http://127.0.0.1:8000
+  description: Lokal ishlab chiqish
+paths:
+  /api/v1/auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Ro‘yxatdan o‘tish
+      description: Yangi mijoz (`client`) yoki xizmat ko‘rsatuvchi (`provider`) yaratadi.
+      operationId: register_api_v1_auth_register_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRead'
+        '409':
+          description: Bu email allaqachon ro‘yxatdan o‘tgan.
+        '422':
+          description: Kirish ma’lumotlari validatsiyadan o‘tmadi.
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Tizimga kirish
+      description: Email (`username`) va parol orqali JWT `access_token` va `refresh_token`
+        qaytaradi.
+      operationId: login_api_v1_auth_login_post
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Body_login_api_v1_auth_login_post'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          description: Email yoki parol noto‘g‘ri.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/refresh:
+    post:
+      tags:
+      - Auth
+      summary: Access tokenni yangilash
+      description: Yaroqli `refresh_token` orqali yangi `access_token` beradi.
+      operationId: refresh_token_api_v1_auth_refresh_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessTokenResponse'
+        '401':
+          description: Refresh token yaroqsiz yoki muddati o‘tgan.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/me:
+    get:
+      tags:
+      - Auth
+      summary: Joriy foydalanuvchi profili
+      description: Login qilgan foydalanuvchining o‘z ma’lumotlarini qaytaradi.
+      operationId: get_me_api_v1_auth_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRead'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+      security:
+      - OAuth2PasswordBearer: []
+    patch:
+      tags:
+      - Auth
+      summary: Profilni tahrirlash
+      description: Faqat ism-familiya (`full_name`) va telefon raqamini (`phone_number`)
+        yangilaydi.
+      operationId: update_me_api_v1_auth_me_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRead'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '422':
+          description: Ruxsat etilmagan maydon yoki validatsiya xatosi.
+      security:
+      - OAuth2PasswordBearer: []
+  /api/v1/provider/profile:
+    get:
+      tags:
+      - Provider
+      summary: O‘z provider profilini ko‘rish
+      description: Joriy provider’ning biznes profilini qaytaradi (profil yo‘q bo‘lsa
+        `400 profile_required`).
+      operationId: get_provider_profile_api_v1_provider_profile_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderRead'
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+      security:
+      - OAuth2PasswordBearer: []
+    post:
+      tags:
+      - Provider
+      summary: Provider profilini yaratish
+      description: Provider rolidagi foydalanuvchi uchun yagona biznes profilini yaratadi.
+      operationId: create_provider_profile_api_v1_provider_profile_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderRead'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '409':
+          description: Profil allaqachon mavjud (`profile_exists`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - OAuth2PasswordBearer: []
+    patch:
+      tags:
+      - Provider
+      summary: Provider profilini tahrirlash
+      description: Joriy provider’ning biznes profili maydonlarini qisman yangilaydi.
+      operationId: update_provider_profile_api_v1_provider_profile_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderUpdate'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderRead'
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - OAuth2PasswordBearer: []
+  /api/v1/provider/services:
+    get:
+      tags:
+      - Provider
+      summary: O‘z xizmatlari ro‘yxati
+      description: Joriy provider’ning barcha (faol va nofaol) xizmatlarini qaytaradi.
+      operationId: list_provider_services_api_v1_provider_services_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ServiceRead'
+                type: array
+                title: Response List Provider Services Api V1 Provider Services Get
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+      security:
+      - OAuth2PasswordBearer: []
+    post:
+      tags:
+      - Provider
+      summary: Yangi xizmat qo‘shish
+      description: Joriy provider uchun yangi xizmat turini yaratadi.
+      operationId: create_provider_service_api_v1_provider_services_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceRead'
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - OAuth2PasswordBearer: []
+  /api/v1/provider/services/{service_id}:
+    patch:
+      tags:
+      - Provider
+      summary: Xizmatni tahrirlash
+      description: Faqat o‘z xizmatini tahrirlaydi; begona yoki topilmagan xizmat
+        uchun `404` qaytaradi.
+      operationId: update_provider_service_api_v1_provider_services__service_id__patch
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: service_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Service Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceRead'
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '404':
+          description: Xizmat topilmadi.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Provider
+      summary: Xizmatni o‘chirish
+      description: O‘z xizmatini o‘chiradi. Navbati bor xizmat o‘chirilmaydi (`409
+        service_has_appointments`).
+      operationId: delete_provider_service_api_v1_provider_services__service_id__delete
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: service_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Service Id
+      responses:
+        '204':
+          description: Successful Response
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '404':
+          description: Xizmat topilmadi.
+        '409':
+          description: Navbati bor xizmatni o‘chirib bo‘lmaydi (`service_has_appointments`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/provider/working-hours:
+    get:
+      tags:
+      - Provider
+      summary: Haftalik ish vaqtini ko‘rish
+      description: Joriy provider’ning haftalik (0=Dushanba … 6=Yakshanba) ish vaqtini
+        qaytaradi.
+      operationId: get_provider_working_hours_api_v1_provider_working_hours_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/WorkingHoursRead'
+                type: array
+                title: Response Get Provider Working Hours Api V1 Provider Working
+                  Hours Get
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+      security:
+      - OAuth2PasswordBearer: []
+    put:
+      tags:
+      - Provider
+      summary: Haftalik ish vaqtini saqlash
+      description: Butun haftaning 7 kuni (0..6) uchun ish vaqtini bir so‘rovda yaratadi
+        yoki yangilaydi.
+      operationId: put_provider_working_hours_api_v1_provider_working_hours_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkingHoursUpdate'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/WorkingHoursRead'
+                type: array
+                title: Response Put Provider Working Hours Api V1 Provider Working
+                  Hours Put
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '422':
+          description: 7 kunlik ish vaqti validatsiyasidan o‘tmadi (BR-16).
+      security:
+      - OAuth2PasswordBearer: []
+  /api/v1/provider/slots:
+    get:
+      tags:
+      - Provider
+      summary: O‘z slotlari ro‘yxati
+      description: Provider’ning o‘z vaqt slotlarini sana oralig‘i va status bo‘yicha
+        qaytaradi.
+      operationId: list_provider_slots_api_v1_provider_slots_get
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: date_from
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: Boshlanish sanasi (`YYYY-MM-DD`, shu kun ham kiradi).
+          title: Date From
+        description: Boshlanish sanasi (`YYYY-MM-DD`, shu kun ham kiradi).
+      - name: date_to
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: Tugash sanasi (`YYYY-MM-DD`, shu kun ham kiradi).
+          title: Date To
+        description: Tugash sanasi (`YYYY-MM-DD`, shu kun ham kiradi).
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/SlotStatus'
+          - type: 'null'
+          description: Slot holati bo‘yicha filtr (`available`, `booked`, `blocked`).
+          title: Status
+        description: Slot holati bo‘yicha filtr (`available`, `booked`, `blocked`).
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeSlotRead'
+                title: Response List Provider Slots Api V1 Provider Slots Get
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Provider
+      summary: Bitta slotni qo‘lda yaratish
+      description: Kelajakdagi bitta slotni kesishish tekshiruvi (BR-13) bilan yaratadi.
+      operationId: create_provider_slot_api_v1_provider_slots_post
+      security:
+      - OAuth2PasswordBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeSlotCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeSlotRead'
+        '400':
+          description: Profil yo‘q (`profile_required`) yoki o‘tgan vaqt (`slot_in_past`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '409':
+          description: Mavjud slot bilan kesishadi (`slot_overlap`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Timezone’siz yoki noto‘g‘ri vaqt oralig‘i.
+  /api/v1/provider/slots/generate:
+    post:
+      tags:
+      - Provider
+      summary: Ish vaqti asosida slotlar generatsiyasi
+      description: Haftalik ish vaqtiga qarab tanlangan sana oralig‘ida (≤ 30 kun)
+        bo‘sh slotlarni idempotent yaratadi.
+      operationId: generate_provider_slots_api_v1_provider_slots_generate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SlotGenerateRequest'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotGenerateResponse'
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '422':
+          description: Sana oralig‘i yoki `slot_minutes` noto‘g‘ri.
+      security:
+      - OAuth2PasswordBearer: []
+  /api/v1/provider/slots/{slot_id}:
+    patch:
+      tags:
+      - Provider
+      summary: Slotni bloklash yoki blokdan chiqarish
+      description: Bo‘sh slotni `blocked`, bloklangan slotni `available` holatiga
+        o‘tkazadi (`booked` → `409 slot_booked`).
+      operationId: update_provider_slot_api_v1_provider_slots__slot_id__patch
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: slot_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Slot Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeSlotUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeSlotRead'
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '404':
+          description: Slot topilmadi.
+        '409':
+          description: Band qilingan slotni o‘zgartirib bo‘lmaydi (`slot_booked`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Provider
+      summary: Slotni o‘chirish
+      description: O‘z slotini o‘chiradi (`booked` bo‘lsa `409 slot_booked`, BR-14).
+      operationId: delete_provider_slot_api_v1_provider_slots__slot_id__delete
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: slot_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Slot Id
+      responses:
+        '204':
+          description: Successful Response
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '404':
+          description: Slot topilmadi.
+        '409':
+          description: Band qilingan slotni o‘chirib bo‘lmaydi (`slot_booked`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/provider/appointments:
+    get:
+      tags:
+      - Provider
+      summary: Provider navbatlari ro‘yxati
+      description: Provider’ning o‘z navbatlarini status, sana va sahifalash bilan
+        qaytaradi (BR-2).
+      operationId: list_provider_appointments_api_v1_provider_appointments_get
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/AppointmentStatus'
+          - type: 'null'
+          description: Navbat holati bo‘yicha filtr (`pending`, `confirmed`, `cancelled`,
+            `completed`).
+          title: Status
+        description: Navbat holati bo‘yicha filtr (`pending`, `confirmed`, `cancelled`,
+          `completed`).
+      - name: date
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: Uchrashuv sanasi (`YYYY-MM-DD`, Toshkent vaqti bo‘yicha).
+          title: Date
+        description: Uchrashuv sanasi (`YYYY-MM-DD`, Toshkent vaqti bo‘yicha).
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          description: Sahifa raqami (1 dan boshlanadi).
+          default: 1
+          title: Page
+        description: Sahifa raqami (1 dan boshlanadi).
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          description: Bitta sahifadagi yozuvlar soni (1–100).
+          default: 20
+          title: Size
+        description: Bitta sahifadagi yozuvlar soni (1–100).
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page_ProviderAppointmentRead_'
+        '400':
+          description: Avval provider profilini yarating (`profile_required`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/provider/appointments/{appointment_id}/confirm:
+    post:
+      tags:
+      - Provider
+      summary: Navbatni tasdiqlash
+      description: Provider o‘ziga tegishli `pending` navbatni `confirmed` holatiga
+        o‘tkazadi (BR-2, BR-11).
+      operationId: confirm_provider_appointment_api_v1_provider_appointments__appointment_id__confirm_post
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: appointment_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Appointment Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderAppointmentRead'
+        '400':
+          description: Profil yo‘q (`profile_required`) yoki uchrashuv boshlangan
+            (`appointment_started`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '404':
+          description: Navbat topilmadi.
+        '409':
+          description: Noto‘g‘ri status o‘tishi (`invalid_status_transition`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/provider/appointments/{appointment_id}/cancel:
+    post:
+      tags:
+      - Provider
+      summary: Navbatni bekor qilish (provider)
+      description: Provider o‘z navbatini majburiy sabab (`reason`, 3–500 belgi) bilan
+        bekor qiladi. Navbat tarixda saqlanadi (BR-5), kelajak slot esa yana `available`
+        bo‘ladi (BR-10).
+      operationId: cancel_provider_appointment_api_v1_provider_appointments__appointment_id__cancel_post
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: appointment_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Appointment Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderCancelRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderAppointmentRead'
+        '400':
+          description: Profil yo‘q (`profile_required`) yoki uchrashuv boshlangan
+            (`appointment_started`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat provider roli uchun ruxsat etiladi.
+        '404':
+          description: Navbat topilmadi.
+        '409':
+          description: Noto‘g‘ri status o‘tishi (`invalid_status_transition`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Bekor qilish sababi kiritilmagan yoki 3 belgidan qisqa.
+  /api/v1/providers:
+    get:
+      tags:
+      - Catalog
+      summary: Faol xizmat ko‘rsatuvchilar ro‘yxati
+      description: Faqat faol (`is_active=True`) provider’larni kategoriya, qidiruv
+        va sahifalash bilan qaytaradi.
+      operationId: list_providers_api_v1_providers_get
+      parameters:
+      - name: category
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/ProviderCategory'
+          - type: 'null'
+          description: Kategoriya bo‘yicha filtr (`barbershop`, `repair`, `tutor`,
+            `other`).
+          title: Category
+        description: Kategoriya bo‘yicha filtr (`barbershop`, `repair`, `tutor`, `other`).
+      - name: search
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          description: Biznes nomi, tavsifi yoki manzili bo‘yicha qidiruv.
+          title: Search
+        description: Biznes nomi, tavsifi yoki manzili bo‘yicha qidiruv.
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          description: Sahifa raqami (1 dan boshlanadi).
+          default: 1
+          title: Page
+        description: Sahifa raqami (1 dan boshlanadi).
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          description: Bitta sahifadagi yozuvlar soni (1–100).
+          default: 20
+          title: Size
+        description: Bitta sahifadagi yozuvlar soni (1–100).
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page_ProviderRead_'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/providers/{provider_id}:
+    get:
+      tags:
+      - Catalog
+      summary: Provider haqida batafsil
+      description: Faol provider profilini qaytaradi (nofaol yoki topilmasa `404`).
+      operationId: get_provider_detail_api_v1_providers__provider_id__get
+      parameters:
+      - name: provider_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Provider Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProviderRead'
+        '404':
+          description: Provider topilmadi.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/providers/{provider_id}/services:
+    get:
+      tags:
+      - Catalog
+      summary: Provider’ning faol xizmatlari
+      description: Faol provider’ning faqat `is_active=True` bo‘lgan xizmatlarini
+        qaytaradi.
+      operationId: list_provider_public_services_api_v1_providers__provider_id__services_get
+      parameters:
+      - name: provider_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Provider Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceRead'
+                title: Response List Provider Public Services Api V1 Providers  Provider
+                  Id  Services Get
+        '404':
+          description: Provider topilmadi.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/providers/{provider_id}/slots:
+    get:
+      tags:
+      - Catalog
+      summary: Bo‘sh va kelajakdagi slotlar
+      description: Faqat `status=available` va kelajakdagi slotlarni qaytaradi (BR-4).
+        `service_id` berilsa, faqat shu xizmat davomiyligi sig‘adigan slotlar qoladi
+        (BR-8).
+      operationId: list_provider_public_slots_api_v1_providers__provider_id__slots_get
+      parameters:
+      - name: provider_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Provider Id
+      - name: date
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          description: Sana bo‘yicha filtr (`YYYY-MM-DD`, Toshkent vaqti bo‘yicha).
+          title: Date
+        description: Sana bo‘yicha filtr (`YYYY-MM-DD`, Toshkent vaqti bo‘yicha).
+      - name: service_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 1
+          - type: 'null'
+          description: Xizmat ID’si (shu xizmat davomiyligi sig‘adigan slotlarni filtrlaydi,
+            BR-8).
+          title: Service Id
+        description: Xizmat ID’si (shu xizmat davomiyligi sig‘adigan slotlarni filtrlaydi,
+          BR-8).
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicTimeSlotRead'
+                title: Response List Provider Public Slots Api V1 Providers  Provider
+                  Id  Slots Get
+        '400':
+          description: Xizmat nofaol (`service_inactive`) yoki boshqa ustaga tegishli
+            (`slot_service_mismatch`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Provider yoki xizmat topilmadi.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/appointments:
+    post:
+      tags:
+      - Appointments
+      summary: Navbat band qilish
+      description: Faqat `client` rolidagi foydalanuvchi bo‘sh va kelajakdagi slotga
+        faol xizmatni band qiladi. Race condition’ga qarshi `SELECT ... FOR UPDATE`
+        va partial unique index ishlaydi (BR-1).
+      operationId: create_appointment_api_v1_appointments_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentRead'
+        '400':
+          description: Biznes qoida buzildi (`service_inactive`, `slot_service_mismatch`,
+            `slot_in_past`, `service_too_long`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat mijoz (`client`) navbat band qila oladi.
+        '404':
+          description: Xizmat yoki vaqt sloti topilmadi (`slot_not_found`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Bu vaqt allaqachon band qilingan (`slot_not_available`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - OAuth2PasswordBearer: []
+  /api/v1/appointments/my:
+    get:
+      tags:
+      - Appointments
+      summary: O‘z navbatlari tarixi
+      description: Mijozning barcha navbatlarini (bekor qilinganlar ham) status va
+        sahifalash bilan qaytaradi (BR-3, BR-5).
+      operationId: list_my_appointments_api_v1_appointments_my_get
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/AppointmentStatus'
+          - type: 'null'
+          description: Navbat holati bo‘yicha filtr (`pending`, `confirmed`, `cancelled`,
+            `completed`).
+          title: Status
+        description: Navbat holati bo‘yicha filtr (`pending`, `confirmed`, `cancelled`,
+          `completed`).
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          description: Sahifa raqami (1 dan boshlanadi).
+          default: 1
+          title: Page
+        description: Sahifa raqami (1 dan boshlanadi).
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          description: Bitta sahifadagi yozuvlar soni (1–100).
+          default: 20
+          title: Size
+        description: Bitta sahifadagi yozuvlar soni (1–100).
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page_AppointmentRead_'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat mijoz (`client`) roli uchun ruxsat etiladi.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/appointments/{appointment_id}:
+    get:
+      tags:
+      - Appointments
+      summary: Bitta navbat tafsiloti
+      description: Faqat mijozning o‘z navbatini qaytaradi; begona yoki mavjud bo‘lmasa
+        `404` (BR-3).
+      operationId: get_my_appointment_api_v1_appointments__appointment_id__get
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: appointment_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Appointment Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentRead'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat mijoz (`client`) roli uchun ruxsat etiladi.
+        '404':
+          description: Navbat topilmadi.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/appointments/{appointment_id}/cancel:
+    post:
+      tags:
+      - Appointments
+      summary: Navbatni bekor qilish (mijoz)
+      description: Mijoz faqat o‘z navbatini bekor qiladi (`reason` ixtiyoriy). Navbat
+        tarixda saqlanadi (BR-5), kelajak slot esa yana `available` bo‘ladi (BR-10).
+      operationId: cancel_client_appointment_api_v1_appointments__appointment_id__cancel_post
+      security:
+      - OAuth2PasswordBearer: []
+      parameters:
+      - name: appointment_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Appointment Id
+      requestBody:
+        content:
+          application/json:
+            schema:
+              anyOf:
+              - $ref: '#/components/schemas/ClientCancelRequest'
+              - type: 'null'
+              title: Data
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentRead'
+        '400':
+          description: Uchrashuv allaqachon boshlangan (`appointment_started`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+        '403':
+          description: Faqat mijoz (`client`) roli uchun ruxsat etiladi.
+        '404':
+          description: Navbat topilmadi.
+        '409':
+          description: Noto‘g‘ri status o‘tishi (`invalid_status_transition`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/telegram/link:
+    post:
+      tags:
+      - Telegram
+      summary: Telegram botni bog‘lash havolasi
+      description: Bir martalik tasodifiy token yaratib, Telegram bot deep-link havolasini
+        qaytaradi.
+      operationId: create_telegram_link_api_v1_telegram_link_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramLinkResponse'
+        '401':
+          description: Avtorizatsiya talab qilinadi.
+      security:
+      - OAuth2PasswordBearer: []
+  /api/v1/telegram/confirm:
+    post:
+      tags:
+      - Telegram
+      summary: Telegram hisobini tasdiqlash (faqat bot)
+      description: Bot `X-Bot-Secret` header’i bilan token va `chat_id` yuboradi;
+        hisob bog‘lanib token o‘chiriladi.
+      operationId: confirm_telegram_link_api_v1_telegram_confirm_post
+      parameters:
+      - name: X-Bot-Secret
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Bot-Secret
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelegramConfirmRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramConfirmResponse'
+        '403':
+          description: '`X-Bot-Secret` kaliti noto‘g‘ri yoki yuborilmagan.'
+        '404':
+          description: Bog‘lash tokeni topilmadi.
+        '409':
+          description: Bu Telegram hisobi boshqa foydalanuvchiga bog‘langan.
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /health:
+    get:
+      summary: Server holatini tekshirish
+      description: Ilova ishlayotganini tekshirish uchun xizmat endpointi.
+      operationId: health_check_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Health Check Health Get
+components:
+  schemas:
+    AccessTokenResponse:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+      type: object
+      required:
+      - access_token
+      title: AccessTokenResponse
+      description: Yangilangan access token (`POST /api/v1/auth/refresh`) javob sxemasi.
+      examples:
+      - access_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        token_type: bearer
+    AppointmentClientSummary:
+      properties:
+        id:
+          type: integer
+          title: Id
+        full_name:
+          type: string
+          title: Full Name
+        phone_number:
+          type: string
+          title: Phone Number
+        email:
+          type: string
+          title: Email
+      type: object
+      required:
+      - id
+      - full_name
+      - phone_number
+      - email
+      title: AppointmentClientSummary
+      description: Provider uchun navbat javobidagi mijoz ma’lumotlari.
+      examples:
+      - email: aziz@example.com
+        full_name: Aziz Karimov
+        id: 7
+        phone_number: '+998901234567'
+    AppointmentCreate:
+      properties:
+        service_id:
+          type: integer
+          minimum: 1.0
+          title: Service Id
+        time_slot_id:
+          type: integer
+          minimum: 1.0
+          title: Time Slot Id
+        note:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Note
+      additionalProperties: false
+      type: object
+      required:
+      - service_id
+      - time_slot_id
+      title: AppointmentCreate
+      description: Navbat band qilish (`POST /api/v1/appointments`) kirish sxemasi
+        (§12.8).
+      examples:
+      - note: Soqolni ham to‘g‘rilab bersangiz
+        service_id: 5
+        time_slot_id: 104
+    AppointmentProviderSummary:
+      properties:
+        id:
+          type: integer
+          title: Id
+        business_name:
+          type: string
+          title: Business Name
+        address:
+          type: string
+          title: Address
+        phone_number:
+          type: string
+          title: Phone Number
+      type: object
+      required:
+      - id
+      - business_name
+      - address
+      - phone_number
+      title: AppointmentProviderSummary
+      description: Navbat javobidagi qisqacha provider ma’lumotlari (§12.8).
+      examples:
+      - address: Toshkent, Chilonzor 9-kvartal, 12-uy
+        business_name: Barber Aziz
+        id: 3
+        phone_number: '+998901112233'
+    AppointmentRead:
+      properties:
+        id:
+          type: integer
+          title: Id
+        status:
+          $ref: '#/components/schemas/AppointmentStatus'
+        service_name:
+          type: string
+          title: Service Name
+        price:
+          type: integer
+          title: Price
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Note
+        start_at:
+          type: string
+          format: date-time
+          title: Start At
+        end_at:
+          type: string
+          format: date-time
+          title: End At
+        provider:
+          $ref: '#/components/schemas/AppointmentProviderSummary'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        confirmed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Confirmed At
+        cancelled_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Cancelled At
+        cancelled_by:
+          anyOf:
+          - $ref: '#/components/schemas/CancelledBy'
+          - type: 'null'
+        cancel_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cancel Reason
+      type: object
+      required:
+      - id
+      - status
+      - service_name
+      - price
+      - note
+      - start_at
+      - end_at
+      - provider
+      - created_at
+      title: AppointmentRead
+      description: Navbat javob sxemasi (§12.8 va tarix maydonlari).
+      examples:
+      - created_at: '2026-12-01T12:40:00+05:00'
+        end_at: '2026-12-07T11:00:00+05:00'
+        id: 58
+        note: Soqolni ham to‘g‘rilab bersangiz
+        price: 80000
+        provider:
+          address: Toshkent, Chilonzor 9-kvartal, 12-uy
+          business_name: Barber Aziz
+          id: 3
+          phone_number: '+998901112233'
+        service_name: Soch olish
+        start_at: '2026-12-07T10:30:00+05:00'
+        status: pending
+    AppointmentStatus:
+      type: string
+      enum:
+      - pending
+      - confirmed
+      - cancelled
+      - completed
+      title: AppointmentStatus
+      description: Navbat holatlari (BR-11).
+    Body_login_api_v1_auth_login_post:
+      properties:
+        grant_type:
+          anyOf:
+          - type: string
+            pattern: ^password$
+          - type: 'null'
+          title: Grant Type
+        username:
+          type: string
+          title: Username
+        password:
+          type: string
+          format: password
+          title: Password
+        scope:
+          type: string
+          title: Scope
+          default: ''
+        client_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Client Id
+        client_secret:
+          anyOf:
+          - type: string
+          - type: 'null'
+          format: password
+          title: Client Secret
+      type: object
+      required:
+      - username
+      - password
+      title: Body_login_api_v1_auth_login_post
+    CancelledBy:
+      type: string
+      enum:
+      - client
+      - provider
+      title: CancelledBy
+      description: Navbatni qaysi tomon bekor qilgani (BR-5).
+    ClientCancelRequest:
+      properties:
+        reason:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Reason
+      additionalProperties: false
+      type: object
+      title: ClientCancelRequest
+      description: Mijoz tomonidan navbatni bekor qilish (`reason` ixtiyoriy) sxemasi.
+      examples:
+      - reason: Rejalarim o‘zgarib qoldi.
+    ErrorResponse:
+      properties:
+        detail:
+          type: string
+          title: Detail
+        code:
+          type: string
+          title: Code
+      type: object
+      required:
+      - detail
+      - code
+      title: ErrorResponse
+      description: Biznes xatolar uchun yagona JSON javob formati (§13.2).
+      examples:
+      - code: slot_not_available
+        detail: Bu vaqt allaqachon band qilingan.
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    Page_AppointmentRead_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/AppointmentRead'
+          type: array
+          title: Items
+          description: Joriy sahifadagi elementlar ro‘yxati.
+        total:
+          type: integer
+          title: Total
+          description: Filtrga mos jami yozuvlar soni.
+        page:
+          type: integer
+          title: Page
+          description: Joriy sahifa raqami.
+        size:
+          type: integer
+          title: Size
+          description: Sahifa hajmi.
+        pages:
+          type: integer
+          title: Pages
+          description: Umumiy sahifalar soni.
+      type: object
+      required:
+      - items
+      - total
+      - page
+      - size
+      - pages
+      title: Page[AppointmentRead]
+    Page_ProviderAppointmentRead_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ProviderAppointmentRead'
+          type: array
+          title: Items
+          description: Joriy sahifadagi elementlar ro‘yxati.
+        total:
+          type: integer
+          title: Total
+          description: Filtrga mos jami yozuvlar soni.
+        page:
+          type: integer
+          title: Page
+          description: Joriy sahifa raqami.
+        size:
+          type: integer
+          title: Size
+          description: Sahifa hajmi.
+        pages:
+          type: integer
+          title: Pages
+          description: Umumiy sahifalar soni.
+      type: object
+      required:
+      - items
+      - total
+      - page
+      - size
+      - pages
+      title: Page[ProviderAppointmentRead]
+    Page_ProviderRead_:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ProviderRead'
+          type: array
+          title: Items
+          description: Joriy sahifadagi elementlar ro‘yxati.
+        total:
+          type: integer
+          title: Total
+          description: Filtrga mos jami yozuvlar soni.
+        page:
+          type: integer
+          title: Page
+          description: Joriy sahifa raqami.
+        size:
+          type: integer
+          title: Size
+          description: Sahifa hajmi.
+        pages:
+          type: integer
+          title: Pages
+          description: Umumiy sahifalar soni.
+      type: object
+      required:
+      - items
+      - total
+      - page
+      - size
+      - pages
+      title: Page[ProviderRead]
+    ProviderAppointmentRead:
+      properties:
+        id:
+          type: integer
+          title: Id
+        status:
+          $ref: '#/components/schemas/AppointmentStatus'
+        service_name:
+          type: string
+          title: Service Name
+        price:
+          type: integer
+          title: Price
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Note
+        start_at:
+          type: string
+          format: date-time
+          title: Start At
+        end_at:
+          type: string
+          format: date-time
+          title: End At
+        provider:
+          $ref: '#/components/schemas/AppointmentProviderSummary'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        confirmed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Confirmed At
+        cancelled_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Cancelled At
+        cancelled_by:
+          anyOf:
+          - $ref: '#/components/schemas/CancelledBy'
+          - type: 'null'
+        cancel_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cancel Reason
+        client:
+          $ref: '#/components/schemas/AppointmentClientSummary'
+      type: object
+      required:
+      - id
+      - status
+      - service_name
+      - price
+      - note
+      - start_at
+      - end_at
+      - provider
+      - created_at
+      - client
+      title: ProviderAppointmentRead
+      description: Provider kabineti uchun mijoz ma’lumotlari bilan kengaytirilgan
+        navbat sxemasi.
+      examples:
+      - cancel_reason: Kasal bo‘lib qoldim, boshqa kunga yoziling.
+        cancelled_at: '2026-12-06T18:05:00+05:00'
+        cancelled_by: provider
+        client:
+          email: aziz@example.com
+          full_name: Aziz Karimov
+          id: 7
+          phone_number: '+998901234567'
+        confirmed_at: '2026-12-01T13:00:00+05:00'
+        created_at: '2026-12-01T12:40:00+05:00'
+        end_at: '2026-12-07T11:00:00+05:00'
+        id: 58
+        note: Soqolni ham to‘g‘rilab bersangiz
+        price: 80000
+        provider:
+          address: Toshkent, Chilonzor 9-kvartal, 12-uy
+          business_name: Barber Aziz
+          id: 3
+          phone_number: '+998901112233'
+        service_name: Soch olish
+        start_at: '2026-12-07T10:30:00+05:00'
+        status: cancelled
+    ProviderCancelRequest:
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+          minLength: 3
+          title: Reason
+      additionalProperties: false
+      type: object
+      required:
+      - reason
+      title: ProviderCancelRequest
+      description: Provider tomonidan navbatni bekor qilish (`reason` majburiy, 3–500
+        belgi, §12.9).
+      examples:
+      - reason: Kasal bo‘lib qoldim, boshqa kunga yoziling.
+    ProviderCategory:
+      type: string
+      enum:
+      - barbershop
+      - repair
+      - tutor
+      - other
+      title: ProviderCategory
+      description: Xizmat ko‘rsatuvchi faoliyat yo‘nalishlari.
+    ProviderCreate:
+      properties:
+        business_name:
+          type: string
+          maxLength: 150
+          minLength: 2
+          title: Business Name
+        category:
+          $ref: '#/components/schemas/ProviderCategory'
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        address:
+          type: string
+          maxLength: 255
+          minLength: 2
+          title: Address
+        phone_number:
+          type: string
+          pattern: ^\+998\d{9}$
+          title: Phone Number
+      type: object
+      required:
+      - business_name
+      - category
+      - address
+      - phone_number
+      title: ProviderCreate
+      description: Provider profilini yaratish (`POST /api/v1/provider/profile`) kirish
+        sxemasi.
+      examples:
+      - address: Toshkent, Chilonzor 9-kvartal, 12-uy
+        business_name: Barber Aziz
+        category: barbershop
+        description: Erkaklar sartaroshxonasi. 10 yillik tajriba.
+        phone_number: '+998901112233'
+    ProviderRead:
+      properties:
+        id:
+          type: integer
+          title: Id
+        user_id:
+          type: integer
+          title: User Id
+        business_name:
+          type: string
+          title: Business Name
+        category:
+          $ref: '#/components/schemas/ProviderCategory'
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        address:
+          type: string
+          title: Address
+        phone_number:
+          type: string
+          title: Phone Number
+        is_active:
+          type: boolean
+          title: Is Active
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - user_id
+      - business_name
+      - category
+      - description
+      - address
+      - phone_number
+      - is_active
+      - created_at
+      title: ProviderRead
+      description: Provider profili javob sxemasi.
+      examples:
+      - address: Toshkent, Chilonzor 9-kvartal, 12-uy
+        business_name: Barber Aziz
+        category: barbershop
+        created_at: '2026-12-01T10:20:00+05:00'
+        description: Erkaklar sartaroshxonasi. 10 yillik tajriba.
+        id: 3
+        is_active: true
+        phone_number: '+998901112233'
+        user_id: 2
+    ProviderUpdate:
+      properties:
+        business_name:
+          anyOf:
+          - type: string
+            maxLength: 150
+            minLength: 2
+          - type: 'null'
+          title: Business Name
+        category:
+          anyOf:
+          - $ref: '#/components/schemas/ProviderCategory'
+          - type: 'null'
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        address:
+          anyOf:
+          - type: string
+            maxLength: 255
+            minLength: 2
+          - type: 'null'
+          title: Address
+        phone_number:
+          anyOf:
+          - type: string
+            pattern: ^\+998\d{9}$
+          - type: 'null'
+          title: Phone Number
+        is_active:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Active
+      additionalProperties: false
+      type: object
+      title: ProviderUpdate
+      description: Provider profilini tahrirlash (`PATCH /api/v1/provider/profile`)
+        kirish sxemasi.
+      examples:
+      - address: Toshkent, Chilonzor 10-kvartal, 5-uy
+        business_name: Barber Aziz Pro
+        is_active: true
+    PublicTimeSlotRead:
+      properties:
+        id:
+          type: integer
+          title: Id
+        start_at:
+          type: string
+          format: date-time
+          title: Start At
+        end_at:
+          type: string
+          format: date-time
+          title: End At
+      type: object
+      required:
+      - id
+      - start_at
+      - end_at
+      title: PublicTimeSlotRead
+      description: Ochiq katalogda mijozga ko‘rsatiladigan bo‘sh slot javob sxemasi
+        (§12.7).
+      examples:
+      - end_at: '2026-12-07T09:30:00+05:00'
+        id: 101
+        start_at: '2026-12-07T09:00:00+05:00'
+    RefreshRequest:
+      properties:
+        refresh_token:
+          type: string
+          minLength: 1
+          title: Refresh Token
+      type: object
+      required:
+      - refresh_token
+      title: RefreshRequest
+      description: Tokenni yangilash (`POST /api/v1/auth/refresh`) kirish sxemasi.
+      examples:
+      - refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+    ServiceCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 150
+          minLength: 2
+          title: Name
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        price:
+          type: integer
+          minimum: 0.0
+          title: Price
+        duration_minutes:
+          type: integer
+          maximum: 480.0
+          minimum: 5.0
+          title: Duration Minutes
+      type: object
+      required:
+      - name
+      - price
+      - duration_minutes
+      title: ServiceCreate
+      description: Yangi xizmat qo‘shish (`POST /api/v1/provider/services`) kirish
+        sxemasi.
+      examples:
+      - description: Klassik yoki zamonaviy soch turmagi
+        duration_minutes: 30
+        name: Soch olish
+        price: 80000
+    ServiceRead:
+      properties:
+        id:
+          type: integer
+          title: Id
+        provider_id:
+          type: integer
+          title: Provider Id
+        name:
+          type: string
+          title: Name
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        price:
+          type: integer
+          title: Price
+        duration_minutes:
+          type: integer
+          title: Duration Minutes
+        is_active:
+          type: boolean
+          title: Is Active
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - provider_id
+      - name
+      - description
+      - price
+      - duration_minutes
+      - is_active
+      - created_at
+      title: ServiceRead
+      description: Xizmat javob sxemasi.
+      examples:
+      - created_at: '2026-12-01T10:25:00+05:00'
+        description: Klassik yoki zamonaviy soch turmagi
+        duration_minutes: 30
+        id: 5
+        is_active: true
+        name: Soch olish
+        price: 80000
+        provider_id: 3
+    ServiceUpdate:
+      properties:
+        name:
+          anyOf:
+          - type: string
+            maxLength: 150
+            minLength: 2
+          - type: 'null'
+          title: Name
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        price:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Price
+        duration_minutes:
+          anyOf:
+          - type: integer
+            maximum: 480.0
+            minimum: 5.0
+          - type: 'null'
+          title: Duration Minutes
+        is_active:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Active
+      additionalProperties: false
+      type: object
+      title: ServiceUpdate
+      description: Xizmatni tahrirlash (`PATCH /api/v1/provider/services/{service_id}`)
+        sxemasi.
+      examples:
+      - duration_minutes: 45
+        is_active: true
+        price: 90000
+    SlotGenerateRequest:
+      properties:
+        date_from:
+          type: string
+          format: date
+          title: Date From
+        date_to:
+          type: string
+          format: date
+          title: Date To
+        slot_minutes:
+          type: integer
+          maximum: 240.0
+          minimum: 15.0
+          title: Slot Minutes
+      additionalProperties: false
+      type: object
+      required:
+      - date_from
+      - date_to
+      - slot_minutes
+      title: SlotGenerateRequest
+      description: Ish vaqti asosida slotlar generatsiyasi (`POST /api/v1/provider/slots/generate`)
+        kirish sxemasi.
+      examples:
+      - date_from: '2026-12-07'
+        date_to: '2026-12-13'
+        slot_minutes: 30
+    SlotGenerateResponse:
+      properties:
+        created:
+          type: integer
+          title: Created
+        skipped:
+          type: integer
+          title: Skipped
+      type: object
+      required:
+      - created
+      - skipped
+      title: SlotGenerateResponse
+      description: Slotlar generatsiyasi natijasi javob sxemasi.
+      examples:
+      - created: 100
+        skipped: 0
+    SlotStatus:
+      type: string
+      enum:
+      - available
+      - booked
+      - blocked
+      title: SlotStatus
+      description: Vaqt slotining ruxsat etilgan holatlari.
+    TelegramConfirmRequest:
+      properties:
+        token:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Token
+        chat_id:
+          type: integer
+          title: Chat Id
+      additionalProperties: false
+      type: object
+      required:
+      - token
+      - chat_id
+      title: TelegramConfirmRequest
+      description: Telegram botdan keladigan bog‘lashni tasdiqlash so‘rovi (§15.2).
+      examples:
+      - chat_id: 123456789
+        token: Xk3pQ9vT2mLw8aR1
+    TelegramConfirmResponse:
+      properties:
+        status:
+          type: string
+          title: Status
+          default: ok
+      type: object
+      title: TelegramConfirmResponse
+      description: Telegram hisobi bog‘langanini tasdiqlovchi javob sxemasi.
+      examples:
+      - status: ok
+    TelegramLinkResponse:
+      properties:
+        link:
+          type: string
+          title: Link
+      type: object
+      required:
+      - link
+      title: TelegramLinkResponse
+      description: Telegram bog‘lash havolasi javob sxemasi (§15.2).
+      examples:
+      - link: https://t.me/NavbatGoBot?start=Xk3pQ9vT2mLw8aR1
+    TimeSlotCreate:
+      properties:
+        start_at:
+          type: string
+          format: date-time
+          title: Start At
+        end_at:
+          type: string
+          format: date-time
+          title: End At
+      additionalProperties: false
+      type: object
+      required:
+      - start_at
+      - end_at
+      title: TimeSlotCreate
+      description: Bitta slotni qo‘lda yaratish (`POST /api/v1/provider/slots`) kirish
+        sxemasi.
+      examples:
+      - end_at: '2026-12-15T10:30:00+05:00'
+        start_at: '2026-12-15T10:00:00+05:00'
+    TimeSlotRead:
+      properties:
+        id:
+          type: integer
+          title: Id
+        provider_id:
+          type: integer
+          title: Provider Id
+        start_at:
+          type: string
+          format: date-time
+          title: Start At
+        end_at:
+          type: string
+          format: date-time
+          title: End At
+        status:
+          $ref: '#/components/schemas/SlotStatus'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - provider_id
+      - start_at
+      - end_at
+      - status
+      - created_at
+      title: TimeSlotRead
+      description: Provider uchun vaqt sloti javob sxemasi.
+      examples:
+      - created_at: '2026-12-01T11:00:00+05:00'
+        end_at: '2026-12-07T09:30:00+05:00'
+        id: 101
+        provider_id: 3
+        start_at: '2026-12-07T09:00:00+05:00'
+        status: available
+    TimeSlotUpdate:
+      properties:
+        status:
+          type: string
+          enum:
+          - available
+          - blocked
+          title: Status
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      title: TimeSlotUpdate
+      description: Slotni bloklash yoki blokdan chiqarish (`PATCH /api/v1/provider/slots/{slot_id}`).
+      examples:
+      - status: blocked
+    TokenResponse:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        refresh_token:
+          type: string
+          title: Refresh Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+      type: object
+      required:
+      - access_token
+      - refresh_token
+      title: TokenResponse
+      description: Login (`POST /api/v1/auth/login`) javob sxemasi.
+      examples:
+      - access_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        token_type: bearer
+    UserCreate:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 8
+          title: Password
+        full_name:
+          type: string
+          maxLength: 150
+          minLength: 2
+          title: Full Name
+        phone_number:
+          type: string
+          pattern: ^\+998\d{9}$
+          title: Phone Number
+        role:
+          $ref: '#/components/schemas/UserRole'
+      type: object
+      required:
+      - email
+      - password
+      - full_name
+      - phone_number
+      - role
+      title: UserCreate
+      description: Ro‘yxatdan o‘tish (`POST /api/v1/auth/register`) kirish sxemasi.
+      examples:
+      - email: aziz@example.com
+        full_name: Aziz Karimov
+        password: StrongPass123!
+        phone_number: '+998901234567'
+        role: client
+    UserRead:
+      properties:
+        id:
+          type: integer
+          title: Id
+        email:
+          type: string
+          format: email
+          title: Email
+        full_name:
+          type: string
+          title: Full Name
+        phone_number:
+          type: string
+          title: Phone Number
+        role:
+          $ref: '#/components/schemas/UserRole'
+        telegram_linked:
+          type: boolean
+          title: Telegram Linked
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - email
+      - full_name
+      - phone_number
+      - role
+      - telegram_linked
+      - created_at
+      title: UserRead
+      description: Foydalanuvchi javob sxemasi (parolsiz).
+      examples:
+      - created_at: '2026-12-01T10:15:00+05:00'
+        email: aziz@example.com
+        full_name: Aziz Karimov
+        id: 7
+        phone_number: '+998901234567'
+        role: client
+        telegram_linked: false
+    UserRole:
+      type: string
+      enum:
+      - client
+      - provider
+      title: UserRole
+      description: Tizimdagi ruxsat etilgan foydalanuvchi rollari.
+    UserUpdate:
+      properties:
+        full_name:
+          anyOf:
+          - type: string
+            maxLength: 150
+            minLength: 2
+          - type: 'null'
+          title: Full Name
+        phone_number:
+          anyOf:
+          - type: string
+            pattern: ^\+998\d{9}$
+          - type: 'null'
+          title: Phone Number
+      additionalProperties: false
+      type: object
+      title: UserUpdate
+      description: Foydalanuvchi profilini tahrirlash (`PATCH /api/v1/auth/me`) sxemasi.
+      examples:
+      - full_name: Azizbek Karimov
+        phone_number: '+998901234568'
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    WorkingHoursDayInput:
+      properties:
+        weekday:
+          type: integer
+          maximum: 6.0
+          minimum: 0.0
+          title: Weekday
+        start_time:
+          anyOf:
+          - type: string
+            format: time
+          - type: 'null'
+          title: Start Time
+        end_time:
+          anyOf:
+          - type: string
+            format: time
+          - type: 'null'
+          title: End Time
+        is_day_off:
+          type: boolean
+          title: Is Day Off
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - weekday
+      title: WorkingHoursDayInput
+      description: Haftaning bitta kuni uchun ish vaqti kirish sxemasi (BR-16).
+      examples:
+      - end_time: '18:00'
+        is_day_off: false
+        start_time: 09:00
+        weekday: 0
+    WorkingHoursRead:
+      properties:
+        id:
+          type: integer
+          title: Id
+        weekday:
+          type: integer
+          title: Weekday
+        start_time:
+          anyOf:
+          - type: string
+            format: time
+          - type: 'null'
+          title: Start Time
+        end_time:
+          anyOf:
+          - type: string
+            format: time
+          - type: 'null'
+          title: End Time
+        is_day_off:
+          type: boolean
+          title: Is Day Off
+      type: object
+      required:
+      - id
+      - weekday
+      - start_time
+      - end_time
+      - is_day_off
+      title: WorkingHoursRead
+      description: Haftalik ish vaqti javob sxemasi.
+      examples:
+      - end_time: '18:00:00'
+        id: 1
+        is_day_off: false
+        start_time: 09:00:00
+        weekday: 0
+    WorkingHoursUpdate:
+      properties:
+        days:
+          items:
+            $ref: '#/components/schemas/WorkingHoursDayInput'
+          type: array
+          maxItems: 7
+          minItems: 7
+          title: Days
+      additionalProperties: false
+      type: object
+      required:
+      - days
+      title: WorkingHoursUpdate
+      description: Butun hafta ish vaqtini bir so‘rovda saqlash (`PUT /api/v1/provider/working-hours`).
+      examples:
+      - days:
+        - end_time: '18:00'
+          is_day_off: false
+          start_time: 09:00
+          weekday: 0
+        - end_time: '18:00'
+          is_day_off: false
+          start_time: 09:00
+          weekday: 1
+        - end_time: '18:00'
+          is_day_off: false
+          start_time: 09:00
+          weekday: 2
+        - end_time: '18:00'
+          is_day_off: false
+          start_time: 09:00
+          weekday: 3
+        - end_time: '18:00'
+          is_day_off: false
+          start_time: 09:00
+          weekday: 4
+        - end_time: '15:00'
+          is_day_off: false
+          start_time: '10:00'
+          weekday: 5
+        - is_day_off: true
+          weekday: 6
+  securitySchemes:
+    OAuth2PasswordBearer:
+      type: oauth2
+      flows:
+        password:
+          scopes: {}
+          tokenUrl: /api/v1/auth/login
+tags:
+- name: Auth
+  description: Ro‘yxatdan o‘tish, JWT login/refresh va joriy foydalanuvchi profilini
+    boshqarish.
+- name: Provider
+  description: 'Xizmat ko‘rsatuvchi kabineti: profil, xizmatlar, haftalik ish vaqti,
+    slotlar va navbatlar.'
+- name: Catalog
+  description: 'Mijozlar va mehmonlar uchun ochiq katalog: faol provider’lar, xizmatlar
+    va bo‘sh slotlar.'
+- name: Appointments
+  description: 'Mijoz navbatlari: band qilish (FOR UPDATE + partial unique index),
+    tarix va bekor qilish.'
+- name: Telegram
+  description: Telegram hisobini deep-link orqali bog‘lash va bot tasdiqlash endpointlari.
