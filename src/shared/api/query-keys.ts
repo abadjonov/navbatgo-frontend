@@ -15,3 +15,12 @@ export const appointmentQueryKeys = {
   detail: (appointmentId: number) =>
     [...appointmentQueryKeys.all, "detail", appointmentId] as const,
 };
+
+export const providerCabinetQueryKeys = {
+  all: ["provider"] as const,
+  profile: () => [...providerCabinetQueryKeys.all, "profile"] as const,
+  services: () => [...providerCabinetQueryKeys.all, "services"] as const,
+  workingHours: () => [...providerCabinetQueryKeys.all, "working-hours"] as const,
+  slots: () => [...providerCabinetQueryKeys.all, "slots"] as const,
+  appointments: () => [...providerCabinetQueryKeys.all, "appointments"] as const,
+};

@@ -12,11 +12,11 @@
 | 2 | Autentifikatsiya va guardlar | 4 | 11 / 11 | ✅ Bajarildi |
 | 3 | Ochiq katalog | 4 | 11 / 11 | ✅ Bajarildi |
 | 4 | Navbat band qilish va mijoz kabineti | 4 | 11 / 11 | ✅ Bajarildi |
-| 5 | Provider kabineti I (Profil, Xizmatlar, Ish vaqti) | 9 | 0 / 11 | ⬜ Boshlanmagan |
-| 6 | Provider kabineti II (Slotlar va Navbatlar) | 8 | 0 / 13 | ⬜ Boshlanmagan |
+| 5 | Provider kabineti I (Profil, Xizmatlar, Ish vaqti) | 9 | 11 / 11 | ✅ Bajarildi |
+| 6 | Provider kabineti II (Slotlar va Navbatlar) | 8 | 13 / 13 | ✅ Bajarildi |
 | 7 | Shaxsiy sozlamalar va Telegram | 2 | 0 / 6 | ⬜ Boshlanmagan |
 | 8 | Sifat, responsivlik, testlar va deploy | — | 0 / 7 | ⬜ Boshlanmagan |
-| **Jami** | **8 bosqich** | **31** | **45 / 82** | **55%** |
+| **Jami** | **8 bosqich** | **31** | **69 / 82** | **84%** |
 
 ---
 
@@ -108,44 +108,44 @@
 ## Bosqich 5 — Provider kabineti I: Onboarding, Profil, Xizmatlar, Ish vaqti (9 endpoint)
 
 ### API va querylar
-- [ ] `GET /api/v1/provider/profile`, `POST /api/v1/provider/profile`, `PATCH /api/v1/provider/profile` (`profile_required`, `profile_exists`)
-- [ ] `GET /api/v1/provider/services`, `POST /api/v1/provider/services`, `PATCH /api/v1/provider/services/{service_id}`, `DELETE /api/v1/provider/services/{service_id}`
-- [ ] `GET /api/v1/provider/working-hours` va `PUT /api/v1/provider/working-hours` (`WorkingHoursUpdate`, aynan 7 kun)
+- [x] `GET /api/v1/provider/profile`, `POST /api/v1/provider/profile`, `PATCH /api/v1/provider/profile` (`profile_required`, `profile_exists`)
+- [x] `GET /api/v1/provider/services`, `POST /api/v1/provider/services`, `PATCH /api/v1/provider/services/{service_id}`, `DELETE /api/v1/provider/services/{service_id}`
+- [x] `GET /api/v1/provider/working-hours` va `PUT /api/v1/provider/working-hours` (`WorkingHoursUpdate`, aynan 7 kun)
 
 ### Sahifalar va komponentlar
-- [ ] `RequireProviderProfile` guardi (`400 profile_required` → onboarding ekraniga yo'naltirish)
-- [ ] `/cabinet` dashboard sahifasi: 4 qadamli ishga tushirish checklisti (profil → xizmat → ish vaqti → slotlar)
-- [ ] `/cabinet/profile` biznes profil formasi (`business_name` 2–150, `category`, `description`, `address` 2–255, `phone_number`, `is_active` kaliti)
-- [ ] `/cabinet/services` xizmatlar CRUD (ro'yxat, yaratish/tahrirlash dialogi: `name` 2–150, `price` ≥ 0, `duration_minutes` 5–480, `is_active`)
-- [ ] Xizmatni o'chirish `AlertDialog`i va `409 service_has_appointments` xatosida `is_active: false` (nofaol qilish) taklifi
-- [ ] `/cabinet/working-hours` 7 kunlik ish vaqti formasi (0=Dushanba…6=Yakshanba, `is_day_off` toggle, `HH:mm` boshlanish < tugash, dam olish kunida `null`)
+- [x] `RequireProviderProfile` guardi (`400 profile_required` → onboarding ekraniga yo'naltirish)
+- [x] `/cabinet` dashboard sahifasi: 4 qadamli ishga tushirish checklisti (profil → xizmat → ish vaqti → slotlar)
+- [x] `/cabinet/profile` biznes profil formasi (`business_name` 2–150, `category`, `description`, `address` 2–255, `phone_number`, `is_active` kaliti)
+- [x] `/cabinet/services` xizmatlar CRUD (ro'yxat, yaratish/tahrirlash dialogi: `name` 2–150, `price` ≥ 0, `duration_minutes` 5–480, `is_active`)
+- [x] Xizmatni o'chirish `AlertDialog`i va `409 service_has_appointments` xatosida `is_active: false` (nofaol qilish) taklifi
+- [x] `/cabinet/working-hours` 7 kunlik ish vaqti formasi (0=Dushanba…6=Yakshanba, `is_day_off` toggle, `HH:mm` boshlanish < tugash, dam olish kunida `null`)
 
 ### Tekshiruv (DoD)
-- [ ] `ProviderCreate`, `ServiceCreate` va `WorkingHoursUpdate` (7 kun) zod sxemalari uchun Vitest testlari
-- [ ] `npm run typecheck`, `lint`, `test -- --run`, `build`
+- [x] `ProviderCreate`, `ServiceCreate` va `WorkingHoursUpdate` (7 kun) zod sxemalari uchun Vitest testlari
+- [x] `npm run typecheck`, `lint`, `test -- --run`, `build`
 
 ---
 
 ## Bosqich 6 — Provider kabineti II: Slotlar va Navbatlarni boshqarish (8 endpoint)
 
 ### API va querylar
-- [ ] `GET /api/v1/provider/slots` (`date_from`, `date_to`, `status` → `TimeSlotRead[]`)
-- [ ] `POST /api/v1/provider/slots` (`TimeSlotCreate`, `+05:00` → `201`, `slot_in_past`, `slot_overlap`)
-- [ ] `POST /api/v1/provider/slots/generate` (`SlotGenerateRequest`, ≤ 30 kun, `slot_minutes` 15–240 → `{ created, skipped }`)
-- [ ] `PATCH /api/v1/provider/slots/{slot_id}` (`available` ↔ `blocked`) va `DELETE /api/v1/provider/slots/{slot_id}` (`409 slot_booked`)
-- [ ] `GET /api/v1/provider/appointments` (`status`, `date`, `page`, `size` → `Page<ProviderAppointmentRead>`)
-- [ ] `POST /api/v1/provider/appointments/{appointment_id}/confirm` va `POST /api/v1/provider/appointments/{appointment_id}/cancel` (`ProviderCancelRequest`, `reason` 3–500 majburiy)
+- [x] `GET /api/v1/provider/slots` (`date_from`, `date_to`, `status` → `TimeSlotRead[]`)
+- [x] `POST /api/v1/provider/slots` (`TimeSlotCreate`, `+05:00` → `201`, `slot_in_past`, `slot_overlap`)
+- [x] `POST /api/v1/provider/slots/generate` (`SlotGenerateRequest`, ≤ 30 kun, `slot_minutes` 15–240 → `{ created, skipped }`)
+- [x] `PATCH /api/v1/provider/slots/{slot_id}` (`available` ↔ `blocked`) va `DELETE /api/v1/provider/slots/{slot_id}` (`409 slot_booked`)
+- [x] `GET /api/v1/provider/appointments` (`status`, `date`, `page`, `size` → `Page<ProviderAppointmentRead>`)
+- [x] `POST /api/v1/provider/appointments/{appointment_id}/confirm` va `POST /api/v1/provider/appointments/{appointment_id}/cancel` (`ProviderCancelRequest`, `reason` 3–500 majburiy)
 
 ### Sahifalar va komponentlar
-- [ ] `/cabinet/slots` sahifasi: sana oralig'i va status filtrlari, kunlar bo'yicha guruhlangan ro'yxat, `available`/`booked`/`blocked` badge'lari
-- [ ] Slotlarni avtomatik generatsiya qilish dialogi (≤ 30 kun tekshiruvi, `slot_minutes` 15–240, `{ created, skipped }` toast)
-- [ ] Qo'lda slot yaratish dialogi (`+05:00` ISO vaqt, `slot_overlap` / `slot_in_past` xatolari) hamda bloklash/ochish/o'chirish (`booked` slotlarda disabled)
-- [ ] `/cabinet/appointments` sahifasi: status tablari, sana filtri (`YYYY-MM-DD`), URL pagination, mijoz kontaktlari (`full_name`, `tel:`, `email`)
-- [ ] Provider tasdiqlash (`confirm`) va majburiy sababli (3–500 belgi) bekor qilish dialoglari (`appointment_started` / `invalid_status_transition` qayta ishlash)
+- [x] `/cabinet/slots` sahifasi: sana oralig'i va status filtrlari, kunlar bo'yicha guruhlangan ro'yxat, `available`/`booked`/`blocked` badge'lari
+- [x] Slotlarni avtomatik generatsiya qilish dialogi (≤ 30 kun tekshiruvi, `slot_minutes` 15–240, `{ created, skipped }` toast)
+- [x] Qo'lda slot yaratish dialogi (`+05:00` ISO vaqt, `slot_overlap` / `slot_in_past` xatolari) hamda bloklash/ochish/o'chirish (`booked` slotlarda disabled)
+- [x] `/cabinet/appointments` sahifasi: status tablari, sana filtri (`YYYY-MM-DD`), URL pagination, mijoz kontaktlari (`full_name`, `tel:`, `email`)
+- [x] Provider tasdiqlash (`confirm`) va majburiy sababli (3–500 belgi) bekor qilish dialoglari (`appointment_started` / `invalid_status_transition` qayta ishlash)
 
 ### Tekshiruv (DoD)
-- [ ] `SlotGenerateRequest` (≤ 30 kun) va `ProviderCancelRequest` (3–500) zod sxemalari uchun Vitest testlari
-- [ ] `npm run typecheck`, `lint`, `test -- --run`, `build`
+- [x] `SlotGenerateRequest` (≤ 30 kun) va `ProviderCancelRequest` (3–500) zod sxemalari uchun Vitest testlari
+- [x] `npm run typecheck`, `lint`, `test -- --run`, `build`
 
 ---
 

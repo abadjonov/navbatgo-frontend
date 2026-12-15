@@ -195,6 +195,16 @@ describe("LoginForm and RegisterForm", () => {
         };
       }
 
+      if (config.url === "/api/v1/provider/profile") {
+        throw new AxiosError("Profile required", "ERR_BAD_REQUEST", config, undefined, {
+          status: 400,
+          statusText: "Bad Request",
+          headers: {},
+          config,
+          data: { detail: "Avval profil yarating", code: "profile_required" },
+        });
+      }
+
       throw new Error(`Unexpected request: ${config.url}`);
     };
     apiClient.defaults.adapter = adapter;
@@ -212,7 +222,7 @@ describe("LoginForm and RegisterForm", () => {
     await user.type(screen.getByLabelText(t("auth.passwordLabel")), "StrongPass123!");
     await user.click(screen.getByRole("button", { name: t("auth.registerSubmit") }));
 
-    expect(await screen.findByText(t("placeholders.cabinetDashboard"))).toBeInTheDocument();
+    expect(await screen.findByText(t("cabinet.onboardingBannerTitle"))).toBeInTheDocument();
     expect(loginCalled).toBe(true);
     expect(registeredBody).toEqual({
       role: "provider",

@@ -62,3 +62,23 @@ export function formatPhoneHref(phone: string): string {
   const normalized = normalizePhoneInput(phone);
   return normalized ? `tel:${normalized}` : `tel:${phone.replace(/\s+/g, "")}`;
 }
+
+export function formatLocalPhoneDisplay(fullPhone: string): string {
+  const digits = fullPhone.replace(/\D/g, "");
+  const local = digits.startsWith("998") ? digits.slice(3, 12) : digits.slice(0, 9);
+
+  if (local.length <= 2) {
+    return local;
+  }
+  if (local.length <= 5) {
+    return `${local.slice(0, 2)} ${local.slice(2)}`;
+  }
+  if (local.length <= 7) {
+    return `${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5)}`;
+  }
+  return `${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5, 7)} ${local.slice(7, 9)}`;
+}
+
+export function parseLocalPhoneInput(rawInput: string): string {
+  return normalizePhoneInput(rawInput);
+}

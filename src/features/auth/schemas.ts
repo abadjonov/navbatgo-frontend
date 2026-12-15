@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { t } from "@/shared/i18n/uz";
-import { PHONE_REGEX } from "@/shared/lib/format";
+import { PHONE_REGEX, formatLocalPhoneDisplay, parseLocalPhoneInput } from "@/shared/lib/format";
 import type { UserRole } from "./api";
 
 export const userRoleSchema = z.enum(["client", "provider"]);
@@ -49,32 +49,4 @@ export function getSafeRedirectPath(rawRedirect: string | null): string | null {
   return trimmed;
 }
 
-export function formatLocalPhoneDisplay(fullPhone: string): string {
-  const digits = fullPhone.replace(/\D/g, "");
-  const local = digits.startsWith("998") ? digits.slice(3, 12) : digits.slice(0, 9);
-
-  if (local.length <= 2) {
-    return local;
-  }
-  if (local.length <= 5) {
-    return `${local.slice(0, 2)} ${local.slice(2)}`;
-  }
-  if (local.length <= 7) {
-    return `${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5)}`;
-  }
-  return `${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5, 7)} ${local.slice(7, 9)}`;
-}
-
-export function parseLocalPhoneInput(rawInput: string): string {
-  const digits = rawInput.replace(/\D/g, "");
-  if (!digits) {
-    return "";
-  }
-
-  const local =
-    digits.startsWith("998") && (rawInput.trim().startsWith("+") || digits.length > 9)
-      ? digits.slice(3, 12)
-      : digits.slice(0, 9);
-
-  return local ? `+998${local}` : "";
-}
+export { formatLocalPhoneDisplay, parseLocalPhoneInput };

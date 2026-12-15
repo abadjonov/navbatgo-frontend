@@ -50,6 +50,38 @@ function mockAuthenticatedUser(user: UserRead) {
         config,
       };
     }
+    if (config.url === "/api/v1/provider/profile") {
+      return {
+        data: {
+          id: 3,
+          user_id: user.id,
+          business_name: "Barber Aziz",
+          category: "barbershop",
+          description: null,
+          address: "Toshkent",
+          phone_number: "+998901112233",
+          is_active: true,
+          created_at: "2026-12-01T10:00:00+05:00",
+        },
+        status: 200,
+        statusText: "OK",
+        headers: {},
+        config,
+      };
+    }
+    if (
+      config.url === "/api/v1/provider/services" ||
+      config.url === "/api/v1/provider/working-hours" ||
+      config.url === "/api/v1/provider/slots"
+    ) {
+      return {
+        data: [],
+        status: 200,
+        statusText: "OK",
+        headers: {},
+        config,
+      };
+    }
     throw new Error(`Unexpected request: ${config.url}`);
   };
   apiClient.defaults.adapter = adapter;
@@ -138,7 +170,7 @@ describe("AppRouter, guards, layouts, and UserMenu", () => {
 
     renderRouter("/login");
 
-    expect(await screen.findByText(t("placeholders.cabinetDashboard"))).toBeInTheDocument();
+    expect(await screen.findByText(t("cabinet.checklistTitle"))).toBeInTheDocument();
 
     const openButton = screen.getByRole("button", { name: t("nav.openMenu") });
     await user.click(openButton);

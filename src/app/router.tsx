@@ -9,7 +9,14 @@ import { CabinetLayout } from "@/app/layouts/cabinet-layout";
 import { ClientLayout } from "@/app/layouts/client-layout";
 import { PublicLayout } from "@/app/layouts/public-layout";
 import { RequireAuth, RequireGuest, RequireRole } from "@/features/auth/components/guards";
+import { RequireProviderProfile } from "@/features/provider-cabinet/components/require-provider-profile";
 import { AppointmentDetailPage } from "@/pages/appointment-detail-page";
+import { CabinetAppointmentsPage } from "@/pages/cabinet-appointments-page";
+import { CabinetDashboardPage } from "@/pages/cabinet-dashboard-page";
+import { CabinetProfilePage } from "@/pages/cabinet-profile-page";
+import { CabinetServicesPage } from "@/pages/cabinet-services-page";
+import { CabinetSlotsPage } from "@/pages/cabinet-slots-page";
+import { CabinetWorkingHoursPage } from "@/pages/cabinet-working-hours-page";
 import { CatalogPage } from "@/pages/catalog-page";
 import { LoginPage } from "@/pages/login-page";
 import { MyAppointmentsPage } from "@/pages/my-appointments-page";
@@ -72,29 +79,16 @@ const ROUTES: RouteObject[] = [
           {
             element: <CabinetLayout />,
             children: [
+              { path: "/cabinet", element: <CabinetDashboardPage /> },
+              { path: "/cabinet/profile", element: <CabinetProfilePage /> },
               {
-                path: "/cabinet",
-                element: <RoutePlaceholder titleKey="placeholders.cabinetDashboard" />,
-              },
-              {
-                path: "/cabinet/profile",
-                element: <RoutePlaceholder titleKey="placeholders.cabinetProfile" />,
-              },
-              {
-                path: "/cabinet/services",
-                element: <RoutePlaceholder titleKey="placeholders.cabinetServices" />,
-              },
-              {
-                path: "/cabinet/working-hours",
-                element: <RoutePlaceholder titleKey="placeholders.cabinetWorkingHours" />,
-              },
-              {
-                path: "/cabinet/slots",
-                element: <RoutePlaceholder titleKey="placeholders.cabinetSlots" />,
-              },
-              {
-                path: "/cabinet/appointments",
-                element: <RoutePlaceholder titleKey="placeholders.cabinetAppointments" />,
+                element: <RequireProviderProfile />,
+                children: [
+                  { path: "/cabinet/services", element: <CabinetServicesPage /> },
+                  { path: "/cabinet/working-hours", element: <CabinetWorkingHoursPage /> },
+                  { path: "/cabinet/slots", element: <CabinetSlotsPage /> },
+                  { path: "/cabinet/appointments", element: <CabinetAppointmentsPage /> },
+                ],
               },
             ],
           },
