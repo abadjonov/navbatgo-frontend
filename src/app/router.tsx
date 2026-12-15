@@ -23,23 +23,7 @@ import { MyAppointmentsPage } from "@/pages/my-appointments-page";
 import { NotFoundPage } from "@/pages/not-found-page";
 import { ProviderDetailPage } from "@/pages/provider-detail-page";
 import { RegisterPage } from "@/pages/register-page";
-import { t, type TranslationKey } from "@/shared/i18n/uz";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
-
-type PlaceholderProps = {
-  titleKey: TranslationKey;
-};
-
-function RoutePlaceholder({ titleKey }: PlaceholderProps) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t(titleKey)}</CardTitle>
-        <CardDescription>{t("placeholders.comingSoon")}</CardDescription>
-      </CardHeader>
-    </Card>
-  );
-}
+import { SettingsPage } from "@/pages/settings-page";
 
 const ROUTES: RouteObject[] = [
   {
@@ -63,7 +47,7 @@ const ROUTES: RouteObject[] = [
       {
         element: <ClientLayout />,
         children: [
-          { path: "/settings", element: <RoutePlaceholder titleKey="placeholders.settings" /> },
+          { path: "/settings", element: <SettingsPage /> },
           {
             element: <RequireRole role="client" />,
             children: [

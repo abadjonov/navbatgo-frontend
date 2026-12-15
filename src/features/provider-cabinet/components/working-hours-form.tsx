@@ -70,7 +70,9 @@ export function WorkingHoursForm({ initialDays }: Props) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t("cabinet.workingHoursTitle")}</CardTitle>
+        <CardTitle className="text-xl sm:text-2xl">
+          <h1>{t("cabinet.workingHoursTitle")}</h1>
+        </CardTitle>
         <CardDescription>{t("cabinet.workingHoursSubtitle")}</CardDescription>
       </CardHeader>
 

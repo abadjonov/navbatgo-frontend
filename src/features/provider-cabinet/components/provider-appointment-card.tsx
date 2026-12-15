@@ -63,14 +63,14 @@ export function ProviderAppointmentCard({ appointment, onConfirm, onCancel }: Pr
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
               <a
                 href={formatPhoneHref(appointment.client.phone_number)}
-                className="text-primary inline-flex items-center gap-1.5 hover:underline"
+                className="text-primary focus-visible:ring-ring inline-flex items-center gap-1.5 rounded-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
               >
                 <Phone className="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{formatPhone(appointment.client.phone_number)}</span>
               </a>
               <a
                 href={`mailto:${appointment.client.email}`}
-                className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 break-all hover:underline"
+                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-1.5 rounded-sm break-all hover:underline focus-visible:ring-2 focus-visible:outline-none"
               >
                 <Mail className="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{appointment.client.email}</span>

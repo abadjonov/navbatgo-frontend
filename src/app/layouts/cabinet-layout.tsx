@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Briefcase,
   CalendarCheck,
@@ -41,6 +41,25 @@ export function CabinetLayout() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMobileMenuOpen]);
 
   const handleLogout = async () => {
     setIsMobileMenuOpen(false);
@@ -50,7 +69,13 @@ export function CabinetLayout() {
   };
 
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col md:flex-row">
+    <div className="bg-background text-foreground flex min-h-screen flex-col overflow-x-hidden md:flex-row">
+      <a
+        href="#main-content"
+        className="focus:bg-primary focus:text-primary-foreground focus:ring-ring sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md focus:ring-2 focus:outline-none"
+      >
+        {t("nav.skipToContent")}
+      </a>
       <aside className="bg-card hidden w-64 shrink-0 border-r md:flex md:flex-col">
         <div className="flex h-16 items-center justify-between border-b px-4">
           <Link
@@ -120,6 +145,7 @@ export function CabinetLayout() {
             </Link>
 
             <Button
+              ref={menuButtonRef}
               type="button"
               variant="ghost"
               size="icon"
@@ -176,7 +202,11 @@ export function CabinetLayout() {
           ) : null}
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8"
+        >
           <Outlet />
         </main>
       </div>

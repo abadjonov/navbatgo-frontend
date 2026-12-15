@@ -3,6 +3,7 @@ import type { components } from "@/shared/api/generated/schema";
 
 export type UserCreate = components["schemas"]["UserCreate"];
 export type UserRead = components["schemas"]["UserRead"];
+export type UserUpdate = components["schemas"]["UserUpdate"];
 export type UserRole = components["schemas"]["UserRole"];
 export type TokenResponse = components["schemas"]["TokenResponse"];
 export type RefreshRequest = components["schemas"]["RefreshRequest"];
@@ -42,6 +43,20 @@ export async function refreshAuthToken(payload: RefreshRequest): Promise<AccessT
 
 export async function getCurrentUser(): Promise<UserRead> {
   const response = await apiClient.get<UserRead>("/api/v1/auth/me");
+  return response.data;
+}
+
+export async function updateCurrentUser(payload: UserUpdate): Promise<UserRead> {
+  const body: UserUpdate = {};
+
+  if (payload.full_name !== undefined) {
+    body.full_name = payload.full_name?.trim() ?? null;
+  }
+  if (payload.phone_number !== undefined) {
+    body.phone_number = payload.phone_number?.trim() ?? null;
+  }
+
+  const response = await apiClient.patch<UserRead>("/api/v1/auth/me", body);
   return response.data;
 }
 

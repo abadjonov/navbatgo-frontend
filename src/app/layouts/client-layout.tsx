@@ -1,5 +1,6 @@
-import { CalendarCheck, CalendarClock, Compass, Settings } from "lucide-react";
+import { CalendarCheck, CalendarClock, Compass, LayoutDashboard, Settings } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
+import { useAuth } from "@/features/auth/auth-context";
 import { UserMenu } from "@/features/auth/components/user-menu";
 import { t, type TranslationKey } from "@/shared/i18n/uz";
 import { cn } from "@/shared/lib/cn";
@@ -17,9 +18,23 @@ const CLIENT_NAV_ITEMS: readonly NavItem[] = [
   { to: "/settings", labelKey: "nav.settings", icon: Settings },
 ];
 
+const PROVIDER_NAV_ITEMS: readonly NavItem[] = [
+  { to: "/", labelKey: "nav.catalog", end: true, icon: Compass },
+  { to: "/cabinet", labelKey: "nav.cabinet", icon: LayoutDashboard },
+  { to: "/settings", labelKey: "nav.settings", icon: Settings },
+];
+
 export function ClientLayout() {
+  const { user } = useAuth();
+  const navItems = user?.role === "provider" ? PROVIDER_NAV_ITEMS : CLIENT_NAV_ITEMS;
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
+    <div className="bg-background text-foreground flex min-h-screen flex-col overflow-x-hidden">
+      <a
+        href="#main-content"
+        className="focus:bg-primary focus:text-primary-foreground focus:ring-ring sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md focus:ring-2 focus:outline-none"
+      >
+        {t("nav.skipToContent")}
+      </a>
       <header className="bg-background/95 sticky top-0 z-40 border-b backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
@@ -35,7 +50,7 @@ export function ClientLayout() {
               aria-label={t("nav.clientNavigation")}
               className="hidden items-center gap-1 md:flex"
             >
-              {CLIENT_NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <NavLink
@@ -63,7 +78,11 @@ export function ClientLayout() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-20 sm:px-6 md:pb-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-20 focus:outline-none sm:px-6 md:pb-8"
+      >
         <Outlet />
       </main>
 
@@ -72,7 +91,7 @@ export function ClientLayout() {
         className="bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur md:hidden"
       >
         <div className="grid grid-cols-3">
-          {CLIENT_NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink

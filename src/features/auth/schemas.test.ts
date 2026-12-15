@@ -6,6 +6,7 @@ import {
   loginSchema,
   parseLocalPhoneInput,
   registerSchema,
+  userUpdateSchema,
 } from "./schemas";
 
 describe("auth schemas and helpers", () => {
@@ -61,5 +62,28 @@ describe("auth schemas and helpers", () => {
     expect(getSafeRedirectPath("/login")).toBeNull();
     expect(getSafeRedirectPath("/register")).toBeNull();
     expect(getSafeRedirectPath(null)).toBeNull();
+  });
+
+  it("enforces schema.yml constraints on userUpdateSchema (full_name 2-150, +998 phone)", () => {
+    expect(
+      userUpdateSchema.safeParse({
+        full_name: "  Azizbek Karimov  ",
+        phone_number: "+998901234567",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      userUpdateSchema.safeParse({ full_name: "A", phone_number: "+998901234567" }).success,
+    ).toBe(false);
+    expect(
+      userUpdateSchema.safeParse({ full_name: "A".repeat(151), phone_number: "+998901234567" })
+        .success,
+    ).toBe(false);
+    expect(
+      userUpdateSchema.safeParse({ full_name: "Azizbek", phone_number: "998901234567" }).success,
+    ).toBe(false);
+    expect(
+      userUpdateSchema.safeParse({ full_name: "Azizbek", phone_number: "+99890123" }).success,
+    ).toBe(false);
   });
 });

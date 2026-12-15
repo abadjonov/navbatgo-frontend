@@ -12,6 +12,7 @@ import {
   loginUser,
   refreshAuthToken,
   registerUser,
+  updateCurrentUser,
   type UserCreate,
   type UserRead,
 } from "./api";
@@ -180,5 +181,59 @@ describe("auth api", () => {
     apiClient.defaults.adapter = adapter;
 
     await expect(getCurrentUser()).resolves.toEqual(currentUser);
+  });
+
+  it("updates current user via strict PATCH /api/v1/auth/me payload and handles 422 fieldErrors", async () => {
+    const updatedUser: UserRead = {
+      id: 7,
+      email: "aziz@example.com",
+      full_name: "Azizbek Karimov",
+      phone_number: "+998901234568",
+      role: "client",
+      telegram_linked: false,
+      created_at: "2026-12-12T10:00:00+05:00",
+    };
+
+    const adapter: AxiosAdapter = async (config) => {
+      expect(config.method).toBe("patch");
+      expect(config.url).toBe("/api/v1/auth/me");
+      expect(JSON.parse(String(config.data))).toEqual({
+        full_name: "Azizbek Karimov",
+        phone_number: "+998901234568",
+      });
+
+      return {
+        data: updatedUser,
+        status: 200,
+        statusText: "OK",
+        headers: {},
+        config,
+      };
+    };
+    apiClient.defaults.adapter = adapter;
+
+    await expect(
+      updateCurrentUser({
+        full_name: "  Azizbek Karimov  ",
+        phone_number: " +998901234568 ",
+      }),
+    ).resolves.toEqual(updatedUser);
+
+    apiClient.defaults.adapter = async (config) => {
+      throw makeError(config, 422, {
+        detail: [
+          {
+            loc: ["body", "phone_number"],
+            msg: "String should match pattern",
+            type: "string_pattern_mismatch",
+          },
+        ],
+      });
+    };
+
+    await expect(updateCurrentUser({ phone_number: "12345" })).rejects.toMatchObject({
+      status: 422,
+      fieldErrors: { phone_number: "String should match pattern" },
+    });
   });
 });

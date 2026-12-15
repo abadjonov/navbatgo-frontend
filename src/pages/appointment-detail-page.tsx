@@ -103,7 +103,9 @@ export function AppointmentDetailPage() {
               <p className="text-muted-foreground text-xs font-medium uppercase">
                 {t("appointments.detailTitle")}
               </p>
-              <CardTitle className="mt-1 text-xl sm:text-2xl">{appointment.service_name}</CardTitle>
+              <CardTitle className="mt-1 text-xl sm:text-2xl">
+                <h1>{appointment.service_name}</h1>
+              </CardTitle>
             </div>
             <AppointmentStatusBadge status={appointment.status} />
           </div>

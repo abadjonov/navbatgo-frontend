@@ -1,3 +1,8 @@
+export const authQueryKeys = {
+  all: ["auth"] as const,
+  me: () => [...authQueryKeys.all, "me"] as const,
+};
+
 export const catalogQueryKeys = {
   all: ["catalog"] as const,
   providers: () => [...catalogQueryKeys.all, "providers"] as const,

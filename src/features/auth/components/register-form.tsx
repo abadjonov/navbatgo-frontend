@@ -127,7 +127,9 @@ export function RegisterForm() {
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardHeader>
-        <CardTitle className="text-xl">{t("auth.registerTitle")}</CardTitle>
+        <CardTitle className="text-xl">
+          <h1>{t("auth.registerTitle")}</h1>
+        </CardTitle>
         <CardDescription>{t("auth.registerSubtitle")}</CardDescription>
       </CardHeader>
 
@@ -291,7 +293,10 @@ export function RegisterForm() {
 
           <p className="text-muted-foreground text-center text-sm">
             {t("auth.hasAccount")}{" "}
-            <Link to={loginHref} className="text-primary font-medium hover:underline">
+            <Link
+              to={loginHref}
+              className="text-primary focus-visible:ring-ring rounded-sm font-medium hover:underline focus-visible:ring-2 focus-visible:outline-none"
+            >
               {t("auth.loginLink")}
             </Link>
           </p>

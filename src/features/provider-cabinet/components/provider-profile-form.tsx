@@ -115,8 +115,10 @@ export function ProviderProfileForm({ mode, initialProfile, onSaved }: Props) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          {mode === "create" ? t("cabinet.profileCreateTitle") : t("cabinet.profileEditTitle")}
+        <CardTitle className="text-xl sm:text-2xl">
+          <h1>
+            {mode === "create" ? t("cabinet.profileCreateTitle") : t("cabinet.profileEditTitle")}
+          </h1>
         </CardTitle>
         <CardDescription>
           {mode === "create"

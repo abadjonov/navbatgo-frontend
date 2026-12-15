@@ -10,7 +10,13 @@ import {
   getAccessToken,
   getRefreshToken,
 } from "@/shared/api/client";
-import { authKeys, useCurrentUserQuery, useLoginMutation, useRegisterMutation } from "./queries";
+import {
+  authKeys,
+  useCurrentUserQuery,
+  useLoginMutation,
+  useRegisterMutation,
+  useUpdateCurrentUserMutation,
+} from "./queries";
 
 function createTestWrapper(queryClient: QueryClient) {
   return function Wrapper({ children }: { children: ReactNode }) {
@@ -138,5 +144,41 @@ describe("auth query hooks", () => {
     expect(callCount).toBe(1);
     expect(enabledHook.result.current.data?.role).toBe("provider");
     expect(queryClient.getQueryData(authKeys.me())).toEqual(enabledHook.result.current.data);
+  });
+
+  it("useUpdateCurrentUserMutation updates ['auth', 'me'] cache on success", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    const updatedUser = {
+      id: 9,
+      email: "provider@example.com",
+      full_name: "Usta Jasurbek",
+      phone_number: "+998901112233",
+      role: "provider" as const,
+      telegram_linked: true,
+      created_at: "2026-12-12T10:00:00+05:00",
+    };
+
+    apiClient.defaults.adapter = async (config) => {
+      expect(config.method).toBe("patch");
+      expect(config.url).toBe("/api/v1/auth/me");
+      return {
+        data: updatedUser,
+        status: 200,
+        statusText: "OK",
+        headers: {},
+        config,
+      };
+    };
+
+    const { result } = renderHook(() => useUpdateCurrentUserMutation(), {
+      wrapper: createTestWrapper(queryClient),
+    });
+
+    await result.current.mutateAsync({
+      full_name: "Usta Jasurbek",
+      phone_number: "+998901112233",
+    });
+
+    expect(queryClient.getQueryData(authKeys.me())).toEqual(updatedUser);
   });
 });

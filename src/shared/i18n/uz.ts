@@ -24,6 +24,7 @@ export const uz = {
     mainNavigation: "Asosiy navigatsiya",
     cabinetNavigation: "Kabinet navigatsiyasi",
     clientNavigation: "Mijoz navigatsiyasi",
+    skipToContent: "Asosiy kontentga o'tish",
   },
   common: {
     retry: "Qayta urinish",
@@ -193,6 +194,7 @@ export const uz = {
     startOnboarding: "Profil yaratish",
     checklistTitle: "Ishga tushirish bosqichlari",
     checklistProgress: "{done} / {total} bajarildi",
+    checklistLoadError: "Ba'zi bosqich ma'lumotlarini yuklab bo'lmadi.",
     stepDone: "Tayyor",
     stepPending: "Kutilmoqda",
     stepOpen: "Ochish",
@@ -324,6 +326,37 @@ export const uz = {
     cancelDialogSubmit: "Ha, bekor qilish",
     cancelDialogSubmitting: "Bekor qilinmoqda...",
     appointmentCancelledToast: "Navbat bekor qilindi",
+  },
+  settings: {
+    title: "Shaxsiy sozlamalar",
+    subtitle: "Profil ma'lumotlaringiz va Telegram bildirishnomalarini boshqaring",
+    profileCardTitle: "Shaxsiy ma'lumotlar",
+    profileCardDesc: "Ism-familiya va telefon raqamingizni yangilashingiz mumkin",
+    emailReadonlyHint: "Email manzili hisob yaratilgandan keyin o'zgartirilmaydi",
+    roleLabel: "Hisob turi",
+    memberSince: "Ro'yxatdan o'tgan sana",
+    saveProfile: "O'zgarishlarni saqlash",
+    savingProfile: "Saqlanmoqda...",
+    profileUpdated: "Profil ma'lumotlari yangilandi",
+  },
+  telegram: {
+    cardTitle: "Telegram bildirishnomalari",
+    cardDesc: "Navbat holati va eslatmalarni Telegram bot orqali tezkor oling",
+    linkedBadge: "Ulangan",
+    notLinkedBadge: "Ulanmagan",
+    linkedDesc: "Telegram hisobingiz muvaffaqiyatli bog'langan. Bildirishnomalar faol.",
+    notLinkedDesc:
+      "Telegram botga o'tib Start tugmasini bosing — sahifaga qaytganingizda holat avtomatik yangilanadi.",
+    connectButton: "Telegramni bog'lash",
+    relinkButton: "Yangi havola olish",
+    generatingButton: "Havola yaratilmoqda...",
+    openBotButton: "Telegramda ochish",
+    copyLinkButton: "Havolani nusxalash",
+    linkCopied: "Telegram havolasi nusxalandi",
+    copyFailed: "Havolani nusxalab bo'lmadi, qo'lda tanlab oling",
+    linkReadyHint:
+      "Agar Telegram avtomatik ochilmasa, quyidagi tugmani bosing yoki havolani nusxalang:",
+    refreshStatusButton: "Holatni yangilash",
   },
   statuses: {
     appointment: {

@@ -13,6 +13,8 @@ export function UserMenu() {
   const { user, isAuthenticated, isInitializing, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isOpen) {
@@ -32,7 +34,29 @@ export function UserMenu() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsOpen(false);
+        triggerRef.current?.focus();
+        return;
       }
+
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+        return;
+      }
+
+      const items = menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]');
+      if (!items || items.length === 0) {
+        return;
+      }
+
+      event.preventDefault();
+      const activeIndex = Array.from(items).findIndex((item) => item === document.activeElement);
+      const delta = event.key === "ArrowDown" ? 1 : -1;
+      const nextIndex =
+        activeIndex === -1
+          ? event.key === "ArrowDown"
+            ? 0
+            : items.length - 1
+          : (activeIndex + delta + items.length) % items.length;
+      items[nextIndex]?.focus();
     };
 
     document.addEventListener("mousedown", handlePointerDown);
@@ -76,6 +100,7 @@ export function UserMenu() {
   return (
     <div ref={containerRef} className="relative">
       <Button
+        ref={triggerRef}
         type="button"
         variant="outline"
         size="sm"
@@ -92,6 +117,7 @@ export function UserMenu() {
 
       {isOpen ? (
         <div
+          ref={menuRef}
           role="menu"
           aria-label={t("nav.userMenu")}
           className="bg-popover text-popover-foreground absolute right-0 z-50 mt-2 w-60 rounded-lg border p-1.5 shadow-md"

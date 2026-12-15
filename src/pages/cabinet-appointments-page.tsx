@@ -161,7 +161,7 @@ export function CabinetAppointmentsPage() {
               size="icon"
               aria-label={t("cabinet.appointmentsClearDate")}
               onClick={() => handleDateChange("")}
-              className="size-10 shrink-0"
+              className="size-9 shrink-0"
             >
               <X className="size-4" aria-hidden="true" />
             </Button>

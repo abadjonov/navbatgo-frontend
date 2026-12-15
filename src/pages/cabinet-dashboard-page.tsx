@@ -66,6 +66,20 @@ export function CabinetDashboardPage() {
   const hasServices = (servicesQuery.data?.length ?? 0) > 0;
   const hasWorkingHours = (workingHoursQuery.data?.length ?? 0) === 7;
   const hasSlots = (slotsQuery.data?.length ?? 0) > 0;
+  const hasChecklistError =
+    hasProfile && (servicesQuery.isError || workingHoursQuery.isError || slotsQuery.isError);
+
+  const handleRetryChecklist = () => {
+    if (servicesQuery.isError) {
+      void servicesQuery.refetch();
+    }
+    if (workingHoursQuery.isError) {
+      void workingHoursQuery.refetch();
+    }
+    if (slotsQuery.isError) {
+      void slotsQuery.refetch();
+    }
+  };
 
   const steps: readonly ChecklistStep[] = [
     {
@@ -145,6 +159,21 @@ export function CabinetDashboardPage() {
         </CardHeader>
 
         <CardContent className="space-y-3">
+          {hasChecklistError ? (
+            <div
+              role="alert"
+              className="border-destructive/50 bg-destructive/10 text-destructive flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
+            >
+              <span className="inline-flex items-center gap-2">
+                <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+                <span>{t("cabinet.checklistLoadError")}</span>
+              </span>
+              <Button type="button" variant="outline" size="sm" onClick={handleRetryChecklist}>
+                {t("common.retry")}
+              </Button>
+            </div>
+          ) : null}
+
           {steps.map((step) => (
             <div
               key={step.id}

@@ -84,7 +84,9 @@ export function LoginForm() {
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardHeader>
-        <CardTitle className="text-xl">{t("auth.loginTitle")}</CardTitle>
+        <CardTitle className="text-xl">
+          <h1>{t("auth.loginTitle")}</h1>
+        </CardTitle>
         <CardDescription>{t("auth.loginSubtitle")}</CardDescription>
       </CardHeader>
 
@@ -162,7 +164,10 @@ export function LoginForm() {
 
           <p className="text-muted-foreground text-center text-sm">
             {t("auth.noAccount")}{" "}
-            <Link to={registerHref} className="text-primary font-medium hover:underline">
+            <Link
+              to={registerHref}
+              className="text-primary focus-visible:ring-ring rounded-sm font-medium hover:underline focus-visible:ring-2 focus-visible:outline-none"
+            >
               {t("auth.registerLink")}
             </Link>
           </p>

@@ -25,8 +25,18 @@ export const registerSchema = z.object({
     .max(128, t("validation.maxLength", { max: 128 })),
 });
 
+export const userUpdateSchema = z.object({
+  full_name: z
+    .string()
+    .trim()
+    .min(2, t("validation.minLength", { min: 2 }))
+    .max(150, t("validation.maxLength", { max: 150 })),
+  phone_number: z.string().regex(PHONE_REGEX, t("validation.phoneInvalid")),
+});
+
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
+export type UserUpdateFormValues = z.infer<typeof userUpdateSchema>;
 
 export function getRoleHomePath(role: UserRole): string {
   return role === "provider" ? "/cabinet" : "/me/appointments";

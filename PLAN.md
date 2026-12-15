@@ -14,9 +14,9 @@
 | 4 | Navbat band qilish va mijoz kabineti | 4 | 11 / 11 | ✅ Bajarildi |
 | 5 | Provider kabineti I (Profil, Xizmatlar, Ish vaqti) | 9 | 11 / 11 | ✅ Bajarildi |
 | 6 | Provider kabineti II (Slotlar va Navbatlar) | 8 | 13 / 13 | ✅ Bajarildi |
-| 7 | Shaxsiy sozlamalar va Telegram | 2 | 0 / 6 | ⬜ Boshlanmagan |
-| 8 | Sifat, responsivlik, testlar va deploy | — | 0 / 7 | ⬜ Boshlanmagan |
-| **Jami** | **8 bosqich** | **31** | **69 / 82** | **84%** |
+| 7 | Shaxsiy sozlamalar va Telegram | 2 | 6 / 6 | ✅ Bajarildi |
+| 8 | Sifat, responsivlik, testlar va deploy | — | 7 / 7 | ✅ Bajarildi |
+| **Jami** | **8 bosqich** | **31** | **82 / 82** | **100%** |
 
 ---
 
@@ -152,30 +152,30 @@
 ## Bosqich 7 — Shaxsiy sozlamalar va Telegram bog'lash (2 endpoint)
 
 ### API va querylar
-- [ ] `PATCH /api/v1/auth/me` (`UserUpdate`: faqat `full_name`, `phone_number`, `additionalProperties: false`) API va mutation hooki
-- [ ] `POST /api/v1/telegram/link` (`TelegramLinkResponse { link }`) API va mutation hooki
+- [x] `PATCH /api/v1/auth/me` (`UserUpdate`: faqat `full_name`, `phone_number`, `additionalProperties: false`) API va mutation hooki
+- [x] `POST /api/v1/telegram/link` (`TelegramLinkResponse { link }`) API va mutation hooki
 
 ### Sahifa va oqimlar
-- [ ] `/settings` sahifasi (`client` va `provider` uchun): profilni tahrirlash formasi (`full_name` 2–150, `phone_number` `^\+998\d{9}$`, email/rol read-only)
-- [ ] Telegram bog'lash kartochkasi (`telegram_linked` holati, deep-linkni yangi oynada ochish + nusxalash, oynaga qaytganda `["auth", "me"]` avtomatik refetch)
+- [x] `/settings` sahifasi (`client` va `provider` uchun): profilni tahrirlash formasi (`full_name` 2–150, `phone_number` `^\+998\d{9}$`, email/rol read-only)
+- [x] Telegram bog'lash kartochkasi (`telegram_linked` holati, deep-linkni yangi oynada ochish + nusxalash, oynaga qaytganda `["auth", "me"]` avtomatik refetch)
 
 ### Tekshiruv (DoD)
-- [ ] `UserUpdate` zod sxemasi va `["auth", "me"]` cache yangilanishi tekshiruvi
-- [ ] `npm run typecheck`, `lint`, `test -- --run`, `build`
+- [x] `UserUpdate` zod sxemasi va `["auth", "me"]` cache yangilanishi tekshiruvi
+- [x] `npm run typecheck`, `lint`, `test -- --run`, `build`
 
 ---
 
 ## Bosqich 8 — Sifat, responsivlik, testlar va production deploy
 
 ### UX, responsivlik va accessibility
-- [ ] Barcha 13 sahifani mobil (375×812) va desktop (1280×800) o'lchamda tekshirish
-- [ ] Har bir ma'lumot ekranida loading (`Skeleton`), empty va error ("Qayta urinish") holatlarini tekshirish
-- [ ] Accessibility tekshiruvi (klaviatura navigatsiyasi, `focus-visible`, `aria-label`, `aria-invalid`, matnli status badge'lar)
+- [x] Barcha 13 sahifani mobil (375×812) va desktop (1280×800) o'lchamda tekshirish
+- [x] Har bir ma'lumot ekranida loading (`Skeleton`), empty va error ("Qayta urinish") holatlarini tekshirish
+- [x] Accessibility tekshiruvi (klaviatura navigatsiyasi, `focus-visible`, `aria-label`, `aria-invalid`, matnli status badge'lar)
 
 ### Testlar va brauzer tekshiruvi
-- [ ] Integratsiya testlari (katalog filtrlash, mijoz band qilish/bekor qilish, provider tasdiqlash/bekor qilish)
-- [ ] Playwright MCP (`navbatgo-dev` plaginini yoqish) orqali asosiy oqimlarni brauzerda console/network xatolarisiz tekshirish
+- [x] Integratsiya testlari (katalog filtrlash, mijoz band qilish/bekor qilish, provider tasdiqlash/bekor qilish)
+- [x] Playwright MCP (`navbatgo-dev` plaginini yoqish) orqali asosiy oqimlarni brauzerda console/network xatolarisiz tekshirish
 
 ### Production tayyorgarlik
-- [ ] `VITE_API_BASE_URL=https://navbatgo.onrender.com` bilan real prod API va Render cold-start (30s timeout) tekshiruvi
-- [ ] SPA routing fallback (`/*` → `index.html`) sozlash va final `verify-frontend` (`typecheck`, `lint`, `test -- --run`, `build`, `schema.yml` himoyasi)
+- [x] `VITE_API_BASE_URL=https://navbatgo.onrender.com` bilan real prod API va Render cold-start (30s timeout) tekshiruvi
+- [x] SPA routing fallback (`/*` → `index.html`) sozlash va final `verify-frontend` (`typecheck`, `lint`, `test -- --run`, `build`, `schema.yml` himoyasi)
