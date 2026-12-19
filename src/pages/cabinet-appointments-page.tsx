@@ -16,10 +16,10 @@ import {
 } from "@/features/provider-cabinet/components/provider-appointment-card";
 import { ProviderCancelDialog } from "@/features/provider-cabinet/components/provider-cancel-dialog";
 import { useProviderAppointmentsQuery } from "@/features/provider-cabinet/queries";
+import { StateMessage } from "@/shared/components/state-message";
 import { t, type TranslationKey } from "@/shared/i18n/uz";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -176,10 +176,12 @@ export function CabinetAppointmentsPage() {
           ))}
         </div>
       ) : appointmentsQuery.isError ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <AlertCircle className="text-destructive size-8" aria-hidden="true" />
-            <p className="text-sm">{appointmentsQuery.error.message}</p>
+        <StateMessage
+          variant="error"
+          icon={AlertCircle}
+          title={t("common.errorTitle")}
+          description={appointmentsQuery.error.message}
+          action={
             <Button
               type="button"
               variant="outline"
@@ -188,27 +190,26 @@ export function CabinetAppointmentsPage() {
             >
               {t("common.retry")}
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : items.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <CalendarX2 className="text-muted-foreground size-9" aria-hidden="true" />
-            <div className="space-y-1">
-              <h2 className="text-base font-semibold">{t("cabinet.appointmentsEmptyTitle")}</h2>
-              <p className="text-muted-foreground text-sm">
-                {hasFilters
-                  ? t("cabinet.appointmentsEmptyFilteredDesc")
-                  : t("cabinet.appointmentsEmptyAllDesc")}
-              </p>
-            </div>
-            {hasFilters ? (
+        <StateMessage
+          variant="empty"
+          icon={CalendarX2}
+          title={t("cabinet.appointmentsEmptyTitle")}
+          description={
+            hasFilters
+              ? t("cabinet.appointmentsEmptyFilteredDesc")
+              : t("cabinet.appointmentsEmptyAllDesc")
+          }
+          action={
+            hasFilters ? (
               <Button type="button" variant="outline" size="sm" onClick={handleResetFilters}>
                 {t("cabinet.appointmentsResetFilters")}
               </Button>
-            ) : null}
-          </CardContent>
-        </Card>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="space-y-6">
           <div

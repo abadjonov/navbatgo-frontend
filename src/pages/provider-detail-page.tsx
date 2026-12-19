@@ -13,10 +13,10 @@ import { ProviderServicesList } from "@/features/catalog/components/provider-ser
 import { ProviderSlotsPicker } from "@/features/catalog/components/provider-slots-picker";
 import { useProviderDetailQuery, useProviderServicesQuery } from "@/features/catalog/queries";
 import { NotFoundPage } from "@/pages/not-found-page";
+import { StateMessage } from "@/shared/components/state-message";
 import { t } from "@/shared/i18n/uz";
 import { getTodayDateString } from "@/shared/lib/date";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -75,12 +75,12 @@ export function ProviderDetailPage() {
 
   if (detailQuery.isError || !detailQuery.data) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <AlertCircle className="text-destructive size-8" aria-hidden="true" />
-          <p className="text-sm">
-            {detailQuery.error?.message ?? t("errors.http.serverOrNetwork")}
-          </p>
+      <StateMessage
+        variant="error"
+        icon={AlertCircle}
+        title={t("common.errorTitle")}
+        description={detailQuery.error?.message ?? t("errors.http.serverOrNetwork")}
+        action={
           <Button
             type="button"
             variant="outline"
@@ -89,8 +89,8 @@ export function ProviderDetailPage() {
           >
             {t("common.retry")}
           </Button>
-        </CardContent>
-      </Card>
+        }
+      />
     );
   }
 
@@ -144,15 +144,6 @@ export function ProviderDetailPage() {
     <div className="space-y-8">
       <ProviderProfileHeader provider={detailQuery.data} />
 
-      <ProviderServicesList
-        services={services}
-        selectedServiceId={selectedService?.id ?? null}
-        onSelectService={handleSelectService}
-        isLoading={servicesQuery.isLoading}
-        error={servicesQuery.error}
-        onRetry={() => void servicesQuery.refetch()}
-      />
-
       {user?.role === "provider" ? (
         <div
           role="status"
@@ -163,15 +154,29 @@ export function ProviderDetailPage() {
         </div>
       ) : null}
 
-      <ProviderSlotsPicker
-        providerId={providerId}
-        selectedService={selectedService}
-        selectedDate={selectedDate}
-        onDateChange={handleDateChange}
-        selectedSlot={selectedSlot}
-        onSelectSlot={handleSelectSlot}
-        onInvalidService={handleInvalidService}
-      />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <ProviderServicesList
+          services={services}
+          selectedServiceId={selectedService?.id ?? null}
+          onSelectService={handleSelectService}
+          isLoading={servicesQuery.isLoading}
+          error={servicesQuery.error}
+          onRetry={() => void servicesQuery.refetch()}
+        />
+
+        {/* Desktop'da slot tanlash ko'rinib tursin — xizmatlar ro'yxati uzun bo'lsa ham */}
+        <div className="bg-card rounded-2xl border p-4 shadow-sm sm:p-5 lg:sticky lg:top-20">
+          <ProviderSlotsPicker
+            providerId={providerId}
+            selectedService={selectedService}
+            selectedDate={selectedDate}
+            onDateChange={handleDateChange}
+            selectedSlot={selectedSlot}
+            onSelectSlot={handleSelectSlot}
+            onInvalidService={handleInvalidService}
+          />
+        </div>
+      </div>
 
       <BookingConfirmDialog
         open={isBookingOpen}

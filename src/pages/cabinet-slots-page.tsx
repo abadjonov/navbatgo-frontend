@@ -12,6 +12,7 @@ import {
   useUpdateProviderSlotMutation,
 } from "@/features/provider-cabinet/queries";
 import { isApiError } from "@/shared/api/errors";
+import { StateMessage } from "@/shared/components/state-message";
 import { t, type TranslationKey } from "@/shared/i18n/uz";
 import { getTodayDateString, toTashkent } from "@/shared/lib/date";
 import { Button } from "@/shared/ui/button";
@@ -204,10 +205,12 @@ export function CabinetSlotsPage() {
           <Skeleton className="h-40 w-full rounded-xl" />
         </div>
       ) : slotsQuery.isError ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <AlertCircle className="text-destructive size-8" aria-hidden="true" />
-            <p className="text-sm">{slotsQuery.error.message}</p>
+        <StateMessage
+          variant="error"
+          icon={AlertCircle}
+          title={t("common.errorTitle")}
+          description={slotsQuery.error.message}
+          action={
             <Button
               type="button"
               variant="outline"
@@ -216,16 +219,15 @@ export function CabinetSlotsPage() {
             >
               {t("common.retry")}
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : groupedSlots.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <CalendarClock className="text-muted-foreground size-9" aria-hidden="true" />
-            <div className="space-y-1">
-              <h2 className="text-base font-semibold">{t("cabinet.slotsEmptyTitle")}</h2>
-              <p className="text-muted-foreground text-sm">{t("cabinet.slotsEmptyDesc")}</p>
-            </div>
+        <StateMessage
+          variant="empty"
+          icon={CalendarClock}
+          title={t("cabinet.slotsEmptyTitle")}
+          description={t("cabinet.slotsEmptyDesc")}
+          action={
             <div className="flex flex-wrap justify-center gap-2">
               <Button
                 type="button"
@@ -247,8 +249,8 @@ export function CabinetSlotsPage() {
                 <span>{t("cabinet.createSlotButton")}</span>
               </Button>
             </div>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : (
         <div className="space-y-4">
           {groupedSlots.map(([dateKey, slots]) => (

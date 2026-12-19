@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { AlertCircle, CalendarCheck, CalendarX2, Clock } from "lucide-react";
+import { StateMessage } from "@/shared/components/state-message";
+import { StepHeading } from "@/shared/components/step-heading";
 import { t } from "@/shared/i18n/uz";
 import { cn } from "@/shared/lib/cn";
 import {
@@ -12,7 +14,6 @@ import {
   toTashkent,
 } from "@/shared/lib/date";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import type { PublicTimeSlotRead, ServiceRead } from "../api";
 import { useProviderSlotsQuery } from "../queries";
@@ -71,12 +72,12 @@ export function ProviderSlotsPicker({
 
   return (
     <section className="space-y-4" aria-labelledby="provider-slots-heading">
-      <div>
-        <h2 id="provider-slots-heading" className="text-lg font-semibold tracking-tight">
-          {t("catalog.slotsTitle")}
-        </h2>
-        <p className="text-muted-foreground text-sm">{t("catalog.slotsSubtitle")}</p>
-      </div>
+      <StepHeading
+        id="provider-slots-heading"
+        step={2}
+        title={t("catalog.slotStepTitle")}
+        description={t("catalog.slotsSubtitle")}
+      />
 
       <div
         role="group"
@@ -95,10 +96,10 @@ export function ProviderSlotsPicker({
               aria-pressed={isSelected}
               onClick={() => onDateChange(dateStr)}
               className={cn(
-                "focus-visible:ring-ring flex min-h-16 min-w-20 shrink-0 flex-col items-center justify-center rounded-xl border px-3 py-2 text-center transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                "focus-visible:ring-ring relative flex min-h-16 min-w-[4.5rem] shrink-0 flex-col items-center justify-center rounded-xl border px-3 py-2 text-center transition-all focus-visible:ring-2 focus-visible:outline-none",
                 isSelected
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-card-foreground hover:bg-accent",
+                  ? "border-primary bg-primary text-primary-foreground shadow-md"
+                  : "border-border bg-card text-card-foreground hover:border-primary/50 hover:bg-accent",
               )}
             >
               <span
@@ -110,29 +111,40 @@ export function ProviderSlotsPicker({
                 {isToday ? t("catalog.today") : getWeekdayShortLabel(toBackendWeekday(parsed))}
               </span>
               <span className="mt-0.5 text-sm font-semibold">{formatDateShort(dateStr)}</span>
+              {isToday ? (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute bottom-1.5 size-1 rounded-full",
+                    isSelected ? "bg-primary-foreground" : "bg-primary",
+                  )}
+                />
+              ) : null}
             </button>
           );
         })}
       </div>
 
       {!selectedService ? (
-        <Card>
-          <CardContent className="text-muted-foreground flex flex-col items-center gap-2 py-8 text-center">
-            <Clock className="size-7" aria-hidden="true" />
-            <p className="text-sm">{t("catalog.selectServicePrompt")}</p>
-          </CardContent>
-        </Card>
+        <StateMessage
+          compact
+          variant="info"
+          icon={Clock}
+          description={t("catalog.selectServicePrompt")}
+        />
       ) : slotsQuery.isLoading ? (
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2">
           {Array.from({ length: 8 }, (_, index) => (
-            <Skeleton key={index} className="h-11 rounded-md" />
+            <Skeleton key={index} className="h-11 rounded-full" />
           ))}
         </div>
       ) : slotsQuery.isError ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
-            <AlertCircle className="text-destructive size-7" aria-hidden="true" />
-            <p className="text-sm">{slotsQuery.error.message}</p>
+        <StateMessage
+          compact
+          variant="error"
+          icon={AlertCircle}
+          description={slotsQuery.error.message}
+          action={
             <Button
               type="button"
               variant="outline"
@@ -141,18 +153,18 @@ export function ProviderSlotsPicker({
             >
               {t("common.retry")}
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : slots.length === 0 ? (
-        <Card>
-          <CardContent className="text-muted-foreground flex flex-col items-center gap-2 py-8 text-center">
-            <CalendarX2 className="size-7" aria-hidden="true" />
-            <p className="text-sm">{t("catalog.noSlotsForDate")}</p>
-          </CardContent>
-        </Card>
+        <StateMessage
+          compact
+          variant="empty"
+          icon={CalendarX2}
+          description={t("catalog.noSlotsForDate")}
+        />
       ) : (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2">
             {slots.map((slot) => {
               const isSelected = selectedSlot?.id === slot.id;
               return (
@@ -162,7 +174,10 @@ export function ProviderSlotsPicker({
                   variant={isSelected ? "default" : "outline"}
                   aria-pressed={isSelected}
                   onClick={() => onSelectSlot(slot)}
-                  className="min-h-[44px] text-sm font-medium"
+                  className={cn(
+                    "min-h-[44px] rounded-full text-sm font-semibold",
+                    !isSelected && "bg-card hover:border-primary/50 hover:text-primary",
+                  )}
                 >
                   {formatTimeRange(slot.start_at, slot.end_at)}
                 </Button>
@@ -171,7 +186,7 @@ export function ProviderSlotsPicker({
           </div>
 
           {selectedSlot ? (
-            <div className="bg-primary/5 border-primary/30 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm">
+            <div className="bg-accent border-primary/30 text-accent-foreground flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium">
               <CalendarCheck className="text-primary size-4 shrink-0" aria-hidden="true" />
               <span>
                 {t("catalog.selectedSlotSummary", {

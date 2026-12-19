@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowRight, CheckCircle2, Circle, Store } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Circle, PartyPopper, Store } from "lucide-react";
 import { Link } from "react-router";
 import {
   useProviderOwnServicesQuery,
@@ -6,7 +6,9 @@ import {
   useProviderSlotsQuery,
   useProviderWorkingHoursQuery,
 } from "@/features/provider-cabinet/queries";
+import { StateMessage } from "@/shared/components/state-message";
 import { t, type TranslationKey } from "@/shared/i18n/uz";
+import { cn } from "@/shared/lib/cn";
 import { getTodayDateString } from "@/shared/lib/date";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -46,10 +48,12 @@ export function CabinetDashboardPage() {
 
   if (profileQuery.isError && !isProfileRequired) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <AlertCircle className="text-destructive size-8" aria-hidden="true" />
-          <p className="text-sm">{profileQuery.error.message}</p>
+      <StateMessage
+        variant="error"
+        icon={AlertCircle}
+        title={t("common.errorTitle")}
+        description={profileQuery.error.message}
+        action={
           <Button
             type="button"
             variant="outline"
@@ -58,8 +62,8 @@ export function CabinetDashboardPage() {
           >
             {t("common.retry")}
           </Button>
-        </CardContent>
-      </Card>
+        }
+      />
     );
   }
 
@@ -116,6 +120,8 @@ export function CabinetDashboardPage() {
   ];
 
   const completedCount = steps.filter((step) => step.done).length;
+  const progressPercent = Math.round((completedCount / steps.length) * 100);
+  const isAllDone = completedCount === steps.length;
 
   return (
     <div className="space-y-6">
@@ -129,10 +135,12 @@ export function CabinetDashboardPage() {
       </section>
 
       {isProfileRequired ? (
-        <Card className="border-primary/40 bg-primary/5">
+        <Card className="border-primary/30 from-accent bg-gradient-to-r to-white">
           <CardContent className="flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
-              <Store className="text-primary mt-0.5 size-6 shrink-0" aria-hidden="true" />
+              <span className="bg-primary text-primary-foreground flex size-11 shrink-0 items-center justify-center rounded-xl">
+                <Store className="size-5" aria-hidden="true" />
+              </span>
               <div className="space-y-1">
                 <h2 className="font-semibold">{t("cabinet.onboardingBannerTitle")}</h2>
                 <p className="text-muted-foreground text-sm">{t("cabinet.onboardingBannerDesc")}</p>
@@ -146,16 +154,53 @@ export function CabinetDashboardPage() {
       ) : null}
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
-          <div className="space-y-1">
-            <CardTitle>{t("cabinet.checklistTitle")}</CardTitle>
-            <CardDescription>
-              {t("cabinet.checklistProgress", { done: completedCount, total: steps.length })}
-            </CardDescription>
+        <CardHeader className="space-y-4">
+          <div className="flex flex-row items-center justify-between gap-4">
+            <div className="space-y-1">
+              <CardTitle>{t("cabinet.checklistTitle")}</CardTitle>
+              <CardDescription>
+                {t("cabinet.checklistProgress", { done: completedCount, total: steps.length })}
+              </CardDescription>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="text-muted-foreground text-xs font-semibold">
+                {progressPercent}%
+              </span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  "px-2.5 py-1 text-sm font-bold",
+                  isAllDone
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-sky-200 bg-accent text-primary",
+                )}
+              >
+                {completedCount} / {steps.length}
+              </Badge>
+            </div>
           </div>
-          <Badge variant="secondary">
-            {completedCount} / {steps.length}
-          </Badge>
+          <div
+            role="progressbar"
+            aria-label={t("cabinet.progressLabel")}
+            aria-valuemin={0}
+            aria-valuemax={steps.length}
+            aria-valuenow={completedCount}
+            className="bg-muted h-2.5 w-full overflow-hidden rounded-full"
+          >
+            <div
+              className={cn(
+                "h-full rounded-full transition-all duration-500",
+                isAllDone ? "bg-emerald-500" : "bg-primary",
+              )}
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+          {isAllDone ? (
+            <p className="inline-flex items-center gap-2 text-sm font-medium text-emerald-700">
+              <PartyPopper className="size-4 shrink-0" aria-hidden="true" />
+              <span>{t("cabinet.allStepsDone")}</span>
+            </p>
+          ) : null}
         </CardHeader>
 
         <CardContent className="space-y-3">
@@ -177,7 +222,10 @@ export function CabinetDashboardPage() {
           {steps.map((step) => (
             <div
               key={step.id}
-              className="flex flex-col justify-between gap-3 rounded-lg border p-4 sm:flex-row sm:items-center"
+              className={cn(
+                "flex flex-col justify-between gap-3 rounded-xl border p-4 transition-colors sm:flex-row sm:items-center",
+                step.done ? "border-emerald-200 bg-emerald-50/50" : "bg-card hover:border-primary/40",
+              )}
             >
               <div className="flex items-start gap-3">
                 {step.done ? (
@@ -207,7 +255,12 @@ export function CabinetDashboardPage() {
                   {t("cabinet.stepOpen")}
                 </Button>
               ) : (
-                <Button variant="outline" size="sm" asChild className="shrink-0 gap-1.5">
+                <Button
+                  variant={step.done ? "outline" : "default"}
+                  size="sm"
+                  asChild
+                  className="shrink-0 gap-1.5"
+                >
                   <Link to={step.to}>
                     <span>{t("cabinet.stepOpen")}</span>
                     <ArrowRight className="size-4" aria-hidden="true" />

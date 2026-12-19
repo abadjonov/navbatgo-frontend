@@ -2,9 +2,9 @@ import { AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router";
 import { ProviderProfileForm } from "@/features/provider-cabinet/components/provider-profile-form";
 import { useProviderProfileQuery } from "@/features/provider-cabinet/queries";
+import { StateMessage } from "@/shared/components/state-message";
 import { t } from "@/shared/i18n/uz";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 export function CabinetProfilePage() {
@@ -33,12 +33,12 @@ export function CabinetProfilePage() {
 
   if (profileQuery.isError || !profileQuery.data) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <AlertCircle className="text-destructive size-8" aria-hidden="true" />
-          <p className="text-sm">
-            {profileQuery.error?.message ?? t("errors.http.serverOrNetwork")}
-          </p>
+      <StateMessage
+        variant="error"
+        icon={AlertCircle}
+        title={t("common.errorTitle")}
+        description={profileQuery.error?.message ?? t("errors.http.serverOrNetwork")}
+        action={
           <Button
             type="button"
             variant="outline"
@@ -47,8 +47,8 @@ export function CabinetProfilePage() {
           >
             {t("common.retry")}
           </Button>
-        </CardContent>
-      </Card>
+        }
+      />
     );
   }
 

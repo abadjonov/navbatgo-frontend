@@ -27,6 +27,11 @@ const PROVIDER_NAV_ITEMS: readonly NavItem[] = [
 export function ClientLayout() {
   const { user } = useAuth();
   const navItems = user?.role === "provider" ? PROVIDER_NAV_ITEMS : CLIENT_NAV_ITEMS;
+  const brandName = t("app.name");
+  const hasGoSuffix = brandName.endsWith("Go");
+  const brandPrefix = hasGoSuffix ? brandName.slice(0, -2) : brandName;
+  const brandSuffix = hasGoSuffix ? "Go" : "";
+
   return (
     <div className="bg-background text-foreground flex min-h-screen flex-col overflow-x-hidden">
       <a
@@ -35,14 +40,19 @@ export function ClientLayout() {
       >
         {t("nav.skipToContent")}
       </a>
-      <header className="bg-background/95 sticky top-0 z-40 border-b backdrop-blur">
+      <header className="bg-card/95 sticky top-0 z-40 border-b backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
             to="/"
-            className="focus-visible:ring-ring inline-flex items-center gap-2 rounded-md text-lg font-semibold tracking-tight focus-visible:ring-2 focus-visible:outline-none"
+            className="focus-visible:ring-ring font-heading inline-flex items-center gap-2.5 rounded-md text-lg font-bold tracking-tight focus-visible:ring-2 focus-visible:outline-none"
           >
-            <CalendarCheck className="text-primary size-5" aria-hidden="true" />
-            <span>{t("app.name")}</span>
+            <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg shadow-xs">
+              <CalendarCheck className="size-4" aria-hidden="true" />
+            </span>
+            <span>
+              {brandPrefix}
+              {brandSuffix ? <span className="text-primary">{brandSuffix}</span> : null}
+            </span>
           </Link>
 
           <div className="flex items-center gap-3">
@@ -59,10 +69,10 @@ export function ClientLayout() {
                     end={item.end}
                     className={({ isActive }) =>
                       cn(
-                        "focus-visible:ring-ring inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                        "focus-visible:ring-ring inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
                         isActive
-                          ? "bg-accent text-accent-foreground"
-                          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                          ? "bg-accent text-primary font-semibold"
+                          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                       )
                     }
                   >
@@ -88,7 +98,7 @@ export function ClientLayout() {
 
       <nav
         aria-label={t("nav.clientNavigation")}
-        className="bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur md:hidden"
+        className="bg-card/95 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur md:hidden"
       >
         <div className="grid grid-cols-3">
           {navItems.map((item) => {
@@ -100,8 +110,10 @@ export function ClientLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    "focus-visible:ring-ring flex min-h-14 flex-col items-center justify-center gap-1 px-2 py-2 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
-                    isActive ? "text-primary" : "text-muted-foreground",
+                    "focus-visible:ring-ring flex min-h-14 flex-col items-center justify-center gap-1 border-t-2 px-2 py-2 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                    isActive
+                      ? "border-primary text-primary font-semibold"
+                      : "text-muted-foreground border-transparent",
                   )
                 }
               >

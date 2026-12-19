@@ -10,14 +10,15 @@ import {
   type ProviderCategory,
 } from "@/features/catalog/api";
 import { CatalogFilters } from "@/features/catalog/components/catalog-filters";
+import { CatalogHero, HowItWorks } from "@/features/catalog/components/catalog-hero";
 import { CatalogPagination } from "@/features/catalog/components/catalog-pagination";
 import { ProviderCard, ProviderCardSkeleton } from "@/features/catalog/components/provider-card";
 import { useProvidersQuery } from "@/features/catalog/queries";
+import { StateMessage } from "@/shared/components/state-message";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { t } from "@/shared/i18n/uz";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
 
 function parseCategory(raw: string | null): ProviderCategory | undefined {
   if (!raw) {
@@ -114,18 +115,17 @@ export function CatalogPage() {
   const items = providersQuery.data?.items ?? [];
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("catalog.title")}</h1>
-        <p className="text-muted-foreground text-sm sm:text-base">{t("catalog.subtitle")}</p>
-      </section>
+    <div className="space-y-8">
+      <CatalogHero>
+        <CatalogFilters
+          search={searchInput}
+          onSearchChange={setSearchInput}
+          category={category}
+          onCategoryChange={handleCategoryChange}
+        />
+      </CatalogHero>
 
-      <CatalogFilters
-        search={searchInput}
-        onSearchChange={setSearchInput}
-        category={category}
-        onCategoryChange={handleCategoryChange}
-      />
+      {hasActiveFilters ? null : <HowItWorks />}
 
       {providersQuery.isLoading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -134,10 +134,12 @@ export function CatalogPage() {
           ))}
         </div>
       ) : providersQuery.isError ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <AlertCircle className="text-destructive size-8" aria-hidden="true" />
-            <p className="text-sm">{providersQuery.error.message}</p>
+        <StateMessage
+          variant="error"
+          icon={AlertCircle}
+          title={t("common.errorTitle")}
+          description={providersQuery.error.message}
+          action={
             <Button
               type="button"
               variant="outline"
@@ -146,28 +148,27 @@ export function CatalogPage() {
             >
               {t("common.retry")}
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : items.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <SearchX className="text-muted-foreground size-9" aria-hidden="true" />
-            <div className="space-y-1">
-              <h2 className="text-base font-semibold">{t("catalog.emptyTitle")}</h2>
-              <p className="text-muted-foreground text-sm">
-                {hasActiveFilters ? t("catalog.emptyDescription") : t("catalog.emptyNoFilters")}
-              </p>
-            </div>
-            {hasActiveFilters ? (
+        <StateMessage
+          variant="empty"
+          icon={SearchX}
+          title={t("catalog.emptyTitle")}
+          description={
+            hasActiveFilters ? t("catalog.emptyDescription") : t("catalog.emptyNoFilters")
+          }
+          action={
+            hasActiveFilters ? (
               <Button type="button" variant="outline" size="sm" onClick={handleResetFilters}>
                 {t("catalog.resetFilters")}
               </Button>
-            ) : null}
-          </CardContent>
-        </Card>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="space-y-6">
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-sm font-medium">
             {t("catalog.totalFound", { total: providersQuery.data?.total ?? items.length })}
           </p>
 

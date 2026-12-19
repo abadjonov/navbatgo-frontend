@@ -12,10 +12,10 @@ import {
   AppointmentCardSkeleton,
 } from "@/features/appointments/components/appointment-card";
 import { useMyAppointmentsQuery } from "@/features/appointments/queries";
+import { StateMessage } from "@/shared/components/state-message";
 import { t, type TranslationKey } from "@/shared/i18n/uz";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 const ALL_STATUS_TAB = "all";
@@ -113,10 +113,12 @@ export function MyAppointmentsPage() {
           ))}
         </div>
       ) : appointmentsQuery.isError ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <AlertCircle className="text-destructive size-8" aria-hidden="true" />
-            <p className="text-sm">{appointmentsQuery.error.message}</p>
+        <StateMessage
+          variant="error"
+          icon={AlertCircle}
+          title={t("common.errorTitle")}
+          description={appointmentsQuery.error.message}
+          action={
             <Button
               type="button"
               variant="outline"
@@ -125,21 +127,20 @@ export function MyAppointmentsPage() {
             >
               {t("common.retry")}
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : items.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <CalendarX2 className="text-muted-foreground size-9" aria-hidden="true" />
-            <div className="space-y-1">
-              <h2 className="text-base font-semibold">{t("appointments.emptyTitle")}</h2>
-              <p className="text-muted-foreground text-sm">
-                {status
-                  ? t("appointments.emptyFilteredDescription")
-                  : t("appointments.emptyAllDescription")}
-              </p>
-            </div>
-            {status ? (
+        <StateMessage
+          variant="empty"
+          icon={CalendarX2}
+          title={t("appointments.emptyTitle")}
+          description={
+            status
+              ? t("appointments.emptyFilteredDescription")
+              : t("appointments.emptyAllDescription")
+          }
+          action={
+            status ? (
               <Button
                 type="button"
                 variant="outline"
@@ -152,9 +153,9 @@ export function MyAppointmentsPage() {
               <Button size="sm" asChild>
                 <Link to="/">{t("appointments.goToCatalog")}</Link>
               </Button>
-            )}
-          </CardContent>
-        </Card>
+            )
+          }
+        />
       ) : (
         <div className="space-y-6">
           <div

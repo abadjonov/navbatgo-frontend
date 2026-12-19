@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, CalendarCheck, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -80,15 +80,33 @@ export function LoginForm() {
   };
 
   const isBusy = isSubmitting || loginMutation.isPending;
+  const brandName = t("app.name");
+  const hasGoSuffix = brandName.endsWith("Go");
+  const brandPrefix = hasGoSuffix ? brandName.slice(0, -2) : brandName;
+  const brandSuffix = hasGoSuffix ? "Go" : "";
 
   return (
-    <Card className="mx-auto w-full max-w-md">
-      <CardHeader>
-        <CardTitle className="text-xl">
-          <h1>{t("auth.loginTitle")}</h1>
-        </CardTitle>
-        <CardDescription>{t("auth.loginSubtitle")}</CardDescription>
-      </CardHeader>
+    <div className="mx-auto w-full max-w-md rounded-3xl bg-gradient-to-b from-sky-50/80 to-transparent px-1 py-4 sm:py-8">
+      <div className="mb-6 flex flex-col items-center gap-2 text-center">
+        <div className="font-heading inline-flex items-center gap-2.5 text-xl font-bold tracking-tight">
+          <span className="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-xl shadow-sm">
+            <CalendarCheck className="size-5" aria-hidden="true" />
+          </span>
+          <span>
+            {brandPrefix}
+            {brandSuffix ? <span className="text-primary">{brandSuffix}</span> : null}
+          </span>
+        </div>
+        <p className="text-muted-foreground text-sm">{t("app.tagline")}</p>
+      </div>
+
+      <Card className="w-full shadow-md">
+        <CardHeader>
+          <CardTitle className="text-xl">
+            <h1>{t("auth.loginTitle")}</h1>
+          </CardTitle>
+          <CardDescription>{t("auth.loginSubtitle")}</CardDescription>
+        </CardHeader>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <CardContent className="space-y-4">
@@ -173,6 +191,7 @@ export function LoginForm() {
           </p>
         </CardFooter>
       </form>
-    </Card>
+      </Card>
+    </div>
   );
 }

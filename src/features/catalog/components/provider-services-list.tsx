@@ -1,5 +1,7 @@
 import { AlertCircle, Briefcase, CheckCircle2, Clock } from "lucide-react";
 import type { ApiError } from "@/shared/api/errors";
+import { StateMessage } from "@/shared/components/state-message";
+import { StepHeading } from "@/shared/components/step-heading";
 import { t } from "@/shared/i18n/uz";
 import { cn } from "@/shared/lib/cn";
 import { formatDuration, formatPrice } from "@/shared/lib/format";
@@ -26,13 +28,14 @@ export function ProviderServicesList({
   onRetry,
 }: Props) {
   return (
-    <section className="space-y-3" aria-labelledby="provider-services-heading">
-      <div>
-        <h2 id="provider-services-heading" className="text-lg font-semibold tracking-tight">
-          {t("catalog.servicesTitle")}
-        </h2>
-        <p className="text-muted-foreground text-sm">{t("catalog.servicesSubtitle")}</p>
-      </div>
+    <section className="space-y-4" aria-labelledby="provider-services-heading">
+      <StepHeading
+        id="provider-services-heading"
+        step={1}
+        title={t("catalog.serviceStepTitle")}
+        description={t("catalog.servicesSubtitle")}
+        done={selectedServiceId !== null}
+      />
 
       {isLoading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -50,22 +53,24 @@ export function ProviderServicesList({
           ))}
         </div>
       ) : error ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
-            <AlertCircle className="text-destructive size-7" aria-hidden="true" />
-            <p className="text-sm">{error.message}</p>
+        <StateMessage
+          compact
+          variant="error"
+          icon={AlertCircle}
+          description={error.message}
+          action={
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>
               {t("common.retry")}
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : services.length === 0 ? (
-        <Card>
-          <CardContent className="text-muted-foreground flex flex-col items-center gap-2 py-8 text-center">
-            <Briefcase className="size-7" aria-hidden="true" />
-            <p className="text-sm">{t("catalog.noServices")}</p>
-          </CardContent>
-        </Card>
+        <StateMessage
+          compact
+          variant="empty"
+          icon={Briefcase}
+          description={t("catalog.noServices")}
+        />
       ) : (
         <div
           role="radiogroup"
@@ -83,17 +88,17 @@ export function ProviderServicesList({
                 aria-checked={isSelected}
                 onClick={() => onSelectService(service)}
                 className={cn(
-                  "bg-card text-card-foreground focus-visible:ring-ring flex flex-col justify-between gap-3 rounded-xl border p-4 text-left transition-all focus-visible:ring-2 focus-visible:outline-none",
+                  "bg-card text-card-foreground focus-visible:ring-ring flex flex-col justify-between gap-3 rounded-xl border p-4 text-left shadow-sm transition-all focus-visible:ring-2 focus-visible:outline-none",
                   isSelected
-                    ? "border-primary bg-primary/5 ring-primary ring-1"
-                    : "border-border hover:border-primary/50 hover:bg-accent/40",
+                    ? "border-primary bg-accent ring-primary ring-2"
+                    : "border-border hover:border-primary/50 hover:shadow-md",
                 )}
               >
                 <div className="space-y-1">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-medium">{service.name}</span>
+                    <span className="font-semibold">{service.name}</span>
                     {isSelected ? (
-                      <CheckCircle2 className="text-primary size-4 shrink-0" aria-hidden="true" />
+                      <CheckCircle2 className="text-primary size-5 shrink-0" aria-hidden="true" />
                     ) : null}
                   </div>
                   {service.description ? (
@@ -104,8 +109,10 @@ export function ProviderServicesList({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 border-t pt-2.5 text-sm">
-                  <span className="font-semibold">{formatPrice(service.price)}</span>
-                  <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
+                  <span className="text-primary text-base font-bold">
+                    {formatPrice(service.price)}
+                  </span>
+                  <span className="text-muted-foreground bg-muted inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs">
                     <Clock className="size-3.5" aria-hidden="true" />
                     <span>{formatDuration(service.duration_minutes)}</span>
                   </span>

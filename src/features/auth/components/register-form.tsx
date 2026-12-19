@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Eye, EyeOff, Loader2, Store, User } from "lucide-react";
+import { AlertCircle, CalendarCheck, Eye, EyeOff, Loader2, Store, User } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -123,15 +123,33 @@ export function RegisterForm() {
   };
 
   const isBusy = isSubmitting || registerMutation.isPending || loginMutation.isPending;
+  const brandName = t("app.name");
+  const hasGoSuffix = brandName.endsWith("Go");
+  const brandPrefix = hasGoSuffix ? brandName.slice(0, -2) : brandName;
+  const brandSuffix = hasGoSuffix ? "Go" : "";
 
   return (
-    <Card className="mx-auto w-full max-w-md">
-      <CardHeader>
-        <CardTitle className="text-xl">
-          <h1>{t("auth.registerTitle")}</h1>
-        </CardTitle>
-        <CardDescription>{t("auth.registerSubtitle")}</CardDescription>
-      </CardHeader>
+    <div className="mx-auto w-full max-w-md rounded-3xl bg-gradient-to-b from-sky-50/80 to-transparent px-1 py-4 sm:py-8">
+      <div className="mb-6 flex flex-col items-center gap-2 text-center">
+        <div className="font-heading inline-flex items-center gap-2.5 text-xl font-bold tracking-tight">
+          <span className="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-xl shadow-sm">
+            <CalendarCheck className="size-5" aria-hidden="true" />
+          </span>
+          <span>
+            {brandPrefix}
+            {brandSuffix ? <span className="text-primary">{brandSuffix}</span> : null}
+          </span>
+        </div>
+        <p className="text-muted-foreground text-sm">{t("app.tagline")}</p>
+      </div>
+
+      <Card className="w-full shadow-md">
+        <CardHeader>
+          <CardTitle className="text-xl">
+            <h1>{t("auth.registerTitle")}</h1>
+          </CardTitle>
+          <CardDescription>{t("auth.registerSubtitle")}</CardDescription>
+        </CardHeader>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <CardContent className="space-y-4">
@@ -169,7 +187,7 @@ export function RegisterForm() {
                         className={cn(
                           "focus-visible:ring-ring flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none",
                           isSelected
-                            ? "border-primary bg-primary/5 ring-primary ring-1"
+                            ? "border-primary bg-accent ring-primary ring-1"
                             : "border-border hover:bg-accent/50",
                         )}
                       >
@@ -302,6 +320,7 @@ export function RegisterForm() {
           </p>
         </CardFooter>
       </form>
-    </Card>
+      </Card>
+    </div>
   );
 }

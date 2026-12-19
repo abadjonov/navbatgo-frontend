@@ -15,6 +15,7 @@ import {
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/auth-context";
+import { InitialsAvatar } from "@/shared/components/initials-avatar";
 import { t, type TranslationKey } from "@/shared/i18n/uz";
 import { cn } from "@/shared/lib/cn";
 import { Badge } from "@/shared/ui/badge";
@@ -68,6 +69,11 @@ export function CabinetLayout() {
     toast.success(t("auth.logoutSuccess"));
   };
 
+  const brandName = t("app.name");
+  const hasGoSuffix = brandName.endsWith("Go");
+  const brandPrefix = hasGoSuffix ? brandName.slice(0, -2) : brandName;
+  const brandSuffix = hasGoSuffix ? "Go" : "";
+
   return (
     <div className="bg-background text-foreground flex min-h-screen flex-col overflow-x-hidden md:flex-row">
       <a
@@ -76,16 +82,23 @@ export function CabinetLayout() {
       >
         {t("nav.skipToContent")}
       </a>
-      <aside className="bg-card hidden w-64 shrink-0 border-r md:flex md:flex-col">
+      <aside className="bg-sidebar hidden w-64 shrink-0 border-r md:flex md:flex-col">
         <div className="flex h-16 items-center justify-between border-b px-4">
           <Link
             to="/cabinet"
-            className="focus-visible:ring-ring inline-flex items-center gap-2 rounded-md text-lg font-semibold tracking-tight focus-visible:ring-2 focus-visible:outline-none"
+            className="focus-visible:ring-ring font-heading inline-flex items-center gap-2.5 rounded-md text-lg font-bold tracking-tight focus-visible:ring-2 focus-visible:outline-none"
           >
-            <CalendarCheck className="text-primary size-5" aria-hidden="true" />
-            <span>{t("app.name")}</span>
+            <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg shadow-xs">
+              <CalendarCheck className="size-4" aria-hidden="true" />
+            </span>
+            <span>
+              {brandPrefix}
+              {brandSuffix ? <span className="text-primary">{brandSuffix}</span> : null}
+            </span>
           </Link>
-          <Badge variant="secondary">{t("nav.cabinet")}</Badge>
+          <Badge variant="secondary" className="font-medium">
+            {t("nav.cabinet")}
+          </Badge>
         </div>
 
         <nav aria-label={t("nav.cabinetNavigation")} className="flex flex-1 flex-col gap-1 p-3">
@@ -98,10 +111,10 @@ export function CabinetLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    "focus-visible:ring-ring flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                    "focus-visible:ring-ring flex items-center gap-3 rounded-lg border-l-[3px] px-3 py-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
                     isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                      ? "border-primary bg-accent text-primary font-semibold"
+                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground border-transparent",
                   )
                 }
               >
@@ -114,9 +127,12 @@ export function CabinetLayout() {
 
         <div className="border-t p-3">
           {user ? (
-            <div className="mb-2 px-2">
-              <p className="truncate text-sm font-medium">{user.full_name}</p>
-              <p className="text-muted-foreground truncate text-xs">{user.email}</p>
+            <div className="mb-2.5 flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+              <InitialsAvatar name={user.full_name} size="sm" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">{user.full_name}</p>
+                <p className="text-muted-foreground truncate text-xs">{user.email}</p>
+              </div>
             </div>
           ) : null}
           <Button
@@ -133,15 +149,22 @@ export function CabinetLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="bg-background/95 sticky top-0 z-40 border-b backdrop-blur md:hidden">
+        <header className="bg-card/95 sticky top-0 z-40 border-b backdrop-blur md:hidden">
           <div className="flex h-14 items-center justify-between px-4">
             <Link
               to="/cabinet"
-              className="focus-visible:ring-ring inline-flex items-center gap-2 rounded-md text-base font-semibold tracking-tight focus-visible:ring-2 focus-visible:outline-none"
+              className="focus-visible:ring-ring font-heading inline-flex items-center gap-2 rounded-md text-base font-bold tracking-tight focus-visible:ring-2 focus-visible:outline-none"
             >
-              <CalendarCheck className="text-primary size-5" aria-hidden="true" />
-              <span>{t("app.name")}</span>
-              <Badge variant="secondary">{t("nav.cabinet")}</Badge>
+              <span className="bg-primary text-primary-foreground flex size-7 items-center justify-center rounded-lg shadow-xs">
+                <CalendarCheck className="size-4" aria-hidden="true" />
+              </span>
+              <span>
+                {brandPrefix}
+                {brandSuffix ? <span className="text-primary">{brandSuffix}</span> : null}
+              </span>
+              <Badge variant="secondary" className="font-sans font-medium">
+                {t("nav.cabinet")}
+              </Badge>
             </Link>
 
             <Button
@@ -176,10 +199,10 @@ export function CabinetLayout() {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        "focus-visible:ring-ring flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                        "focus-visible:ring-ring flex min-h-11 items-center gap-3 rounded-lg border-l-[3px] px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none",
                         isActive
-                          ? "bg-primary text-primary-foreground"
-                          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                          ? "border-primary bg-accent text-primary font-semibold"
+                          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground border-transparent",
                       )
                     }
                   >

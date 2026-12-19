@@ -14,6 +14,8 @@
     "gen:api": "openapi-typescript ./schema.yml -o src/shared/api/generated/schema.d.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
     "@hookform/resolvers": "^7.0.13",
     "@tanstack/react-query": "^5.108.7",
     "axios": "^1.22.0",

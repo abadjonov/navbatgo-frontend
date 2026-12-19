@@ -1,8 +1,8 @@
 import { AlertCircle } from "lucide-react";
 import { Navigate, Outlet } from "react-router";
+import { StateMessage } from "@/shared/components/state-message";
 import { t } from "@/shared/i18n/uz";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { useProviderProfileQuery } from "../queries";
 
@@ -25,10 +25,12 @@ export function RequireProviderProfile() {
 
   if (profileQuery.isError) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <AlertCircle className="text-destructive size-8" aria-hidden="true" />
-          <p className="text-sm">{profileQuery.error.message}</p>
+      <StateMessage
+        variant="error"
+        icon={AlertCircle}
+        title={t("common.errorTitle")}
+        description={profileQuery.error.message}
+        action={
           <Button
             type="button"
             variant="outline"
@@ -37,8 +39,8 @@ export function RequireProviderProfile() {
           >
             {t("common.retry")}
           </Button>
-        </CardContent>
-      </Card>
+        }
+      />
     );
   }
 

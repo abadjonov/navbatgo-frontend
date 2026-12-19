@@ -11,11 +11,16 @@ import {
   XCircle,
 } from "lucide-react";
 import { Link, useParams } from "react-router";
+import type { AppointmentStatus } from "@/features/appointments/api";
 import { ClientCancelDialog } from "@/features/appointments/components/client-cancel-dialog";
 import { useAppointmentDetailQuery } from "@/features/appointments/queries";
 import { NotFoundPage } from "@/pages/not-found-page";
 import { AppointmentStatusBadge } from "@/shared/components/appointment-status-badge";
+import { DateBlock } from "@/shared/components/date-block";
+import { InitialsAvatar } from "@/shared/components/initials-avatar";
+import { StateMessage } from "@/shared/components/state-message";
 import { t } from "@/shared/i18n/uz";
+import { cn } from "@/shared/lib/cn";
 import {
   formatDateTime,
   formatDateWithWeekday,
@@ -26,6 +31,13 @@ import { formatPhone, formatPhoneHref, formatPrice } from "@/shared/lib/format";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
+
+const STATUS_BORDER_CLASS: Record<AppointmentStatus, string> = {
+  pending: "border-l-amber-400",
+  confirmed: "border-l-emerald-500",
+  cancelled: "border-l-red-400",
+  completed: "border-l-slate-300",
+};
 
 function parsePositiveId(raw?: string): number | null {
   if (!raw) {
@@ -58,12 +70,12 @@ export function AppointmentDetailPage() {
 
   if (detailQuery.isError || !detailQuery.data) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <AlertCircle className="text-destructive size-8" aria-hidden="true" />
-          <p className="text-sm">
-            {detailQuery.error?.message ?? t("errors.http.serverOrNetwork")}
-          </p>
+      <StateMessage
+        variant="error"
+        icon={AlertCircle}
+        title={t("common.errorTitle")}
+        description={detailQuery.error?.message ?? t("errors.http.serverOrNetwork")}
+        action={
           <Button
             type="button"
             variant="outline"
@@ -72,8 +84,8 @@ export function AppointmentDetailPage() {
           >
             {t("common.retry")}
           </Button>
-        </CardContent>
-      </Card>
+        }
+      />
     );
   }
 
@@ -96,23 +108,26 @@ export function AppointmentDetailPage() {
         </Link>
       </Button>
 
-      <Card>
+      <Card className={cn("border-l-4", STATUS_BORDER_CLASS[appointment.status])}>
         <CardHeader className="gap-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="text-muted-foreground text-xs font-medium uppercase">
-                {t("appointments.detailTitle")}
-              </p>
-              <CardTitle className="mt-1 text-xl sm:text-2xl">
-                <h1>{appointment.service_name}</h1>
-              </CardTitle>
+            <div className="flex items-start gap-4">
+              <DateBlock date={appointment.start_at} className="w-16" />
+              <div>
+                <p className="text-muted-foreground text-xs font-medium uppercase">
+                  {t("appointments.detailTitle")}
+                </p>
+                <CardTitle className="mt-1 text-xl sm:text-2xl">
+                  <h1>{appointment.service_name}</h1>
+                </CardTitle>
+              </div>
             </div>
             <AppointmentStatusBadge status={appointment.status} />
           </div>
         </CardHeader>
 
         <CardContent className="space-y-4 text-sm">
-          <div className="bg-muted/40 grid grid-cols-1 gap-3 rounded-lg border p-4 sm:grid-cols-2">
+          <div className="bg-accent/60 grid grid-cols-1 gap-3 rounded-xl border border-sky-100 p-4 sm:grid-cols-2">
             <div className="space-y-1">
               <p className="text-muted-foreground text-xs">{t("booking.dateTimeLabel")}</p>
               <p className="inline-flex items-center gap-2 font-medium">
@@ -125,7 +140,7 @@ export function AppointmentDetailPage() {
             </div>
             <div className="space-y-1">
               <p className="text-muted-foreground text-xs">{t("booking.priceLabel")}</p>
-              <p className="text-base font-semibold">{formatPrice(appointment.price)}</p>
+              <p className="text-primary text-lg font-bold">{formatPrice(appointment.price)}</p>
             </div>
           </div>
 
@@ -170,9 +185,12 @@ export function AppointmentDetailPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-2.5 text-sm">
-          <div className="flex items-center gap-2 font-medium">
-            <Store className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
-            <span>{appointment.provider.business_name}</span>
+          <div className="flex items-center gap-3 font-medium">
+            <InitialsAvatar name={appointment.provider.business_name} size="sm" />
+            <span className="inline-flex items-center gap-2">
+              <Store className="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+              <span>{appointment.provider.business_name}</span>
+            </span>
           </div>
           <div className="text-muted-foreground flex items-start gap-2">
             <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

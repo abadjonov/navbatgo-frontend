@@ -4,6 +4,7 @@ import type { ServiceRead } from "@/features/provider-cabinet/api";
 import { DeleteServiceDialog } from "@/features/provider-cabinet/components/delete-service-dialog";
 import { ServiceFormDialog } from "@/features/provider-cabinet/components/service-form-dialog";
 import { useProviderOwnServicesQuery } from "@/features/provider-cabinet/queries";
+import { StateMessage } from "@/shared/components/state-message";
 import { t } from "@/shared/i18n/uz";
 import { formatDuration, formatPrice } from "@/shared/lib/format";
 import { Badge } from "@/shared/ui/badge";
@@ -65,10 +66,12 @@ export function CabinetServicesPage() {
           ))}
         </div>
       ) : servicesQuery.isError ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <AlertCircle className="text-destructive size-8" aria-hidden="true" />
-            <p className="text-sm">{servicesQuery.error.message}</p>
+        <StateMessage
+          variant="error"
+          icon={AlertCircle}
+          title={t("common.errorTitle")}
+          description={servicesQuery.error.message}
+          action={
             <Button
               type="button"
               variant="outline"
@@ -77,22 +80,21 @@ export function CabinetServicesPage() {
             >
               {t("common.retry")}
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : services.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <Briefcase className="text-muted-foreground size-9" aria-hidden="true" />
-            <div className="space-y-1">
-              <h2 className="text-base font-semibold">{t("cabinet.servicesEmptyTitle")}</h2>
-              <p className="text-muted-foreground text-sm">{t("cabinet.servicesEmptyDesc")}</p>
-            </div>
+        <StateMessage
+          variant="empty"
+          icon={Briefcase}
+          title={t("cabinet.servicesEmptyTitle")}
+          description={t("cabinet.servicesEmptyDesc")}
+          action={
             <Button type="button" size="sm" onClick={openCreateDialog} className="gap-1.5">
               <Plus className="size-4" aria-hidden="true" />
               <span>{t("cabinet.addService")}</span>
             </Button>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {services.map((service) => (

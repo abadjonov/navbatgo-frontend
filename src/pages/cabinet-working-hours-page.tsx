@@ -1,9 +1,9 @@
 import { AlertCircle } from "lucide-react";
 import { WorkingHoursForm } from "@/features/provider-cabinet/components/working-hours-form";
 import { useProviderWorkingHoursQuery } from "@/features/provider-cabinet/queries";
+import { StateMessage } from "@/shared/components/state-message";
 import { t } from "@/shared/i18n/uz";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 export function CabinetWorkingHoursPage() {
@@ -20,10 +20,12 @@ export function CabinetWorkingHoursPage() {
 
   if (workingHoursQuery.isError) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-          <AlertCircle className="text-destructive size-8" aria-hidden="true" />
-          <p className="text-sm">{workingHoursQuery.error.message}</p>
+      <StateMessage
+        variant="error"
+        icon={AlertCircle}
+        title={t("common.errorTitle")}
+        description={workingHoursQuery.error.message}
+        action={
           <Button
             type="button"
             variant="outline"
@@ -32,8 +34,8 @@ export function CabinetWorkingHoursPage() {
           >
             {t("common.retry")}
           </Button>
-        </CardContent>
-      </Card>
+        }
+      />
     );
   }
 
